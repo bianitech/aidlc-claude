@@ -122,10 +122,15 @@ Each feature is one spec directory. Shared business documents sit at the spec le
         └── api_comment/
 ```
 
-**Detail naming:** `{project}` or `{project}_{subspec}`. `{project}` matches the project's steering directory (`{steering_dir}/{project}/`), which Claude uses to read the right steering.
+**Detail naming:**
 
-- One team builds the whole feature → `web`, `android`, `api`.
-- One team splits the feature into several rounds → add `_{subspec}`: `api_post`, `api_comment`.
+| Detail is for | Whole spec | Part of the spec |
+|---|---|---|
+| 1 project | `web` | `api_comment` |
+| A group of projects (not all) | `mobile` | `mobile_comment` |
+| All projects | `{spec}` | `comment` |
+
+The name is only for browsing directories. The projects a document touches are declared in the `projects` frontmatter field (e.g. `projects: [web, api]`); Claude relies only on this field, not on the directory name, to read the right steering.
 
 **General rules**
 
