@@ -6,11 +6,11 @@ When the user asks for software development work (steering, spec, implementation
 
 | User request | Skill |
 |--------------|-------|
-| Steering, requirements/design/tasks, implementing from `tasks.md`, bug fix, "lỗi", "crash", hotfix, CR, small feature | `aidlc:develop` |
-| SRS, BD, screen/function specification, DOCX export | `aidlc:spec` |
-| Test cases, "gen test case", test plan, QA, test case Excel export | `aidlc:testcase` |
-| Code review (stated directly: "review đi", "check code"; or implied: "is this code OK?", preparing to merge/ship/push) | `aidlc:review` — use the skill instead of reviewing on your own |
-| Retro summary, updating perspectives from retro logs, feedback for a skill | `aidlc:retro` |
+| Steering, requirements/design/tasks, technical/detailed design, implementing from `tasks.md`, bug fix, "lỗi", "crash", hotfix, CR, small feature, writing unit/e2e tests in code | `aidlc:develop` |
+| SRS, BD (Basic Design), screen/function specification for the customer, exporting SRS/BD to DOCX | `aidlc:spec` |
+| QA test cases for testers (documents, not test code), "gen test case", test scenarios, test case Excel export | `aidlc:testcase` |
+| Code review (stated directly: "review đi", "review PR"; or implied: "is this code ready to merge?", preparing to merge/ship/push) | `aidlc:review` — use the skill instead of reviewing on your own |
+| `/aidlc:retro`, summarizing retro logs, updating perspectives from retro logs, feedback for an aidlc skill | `aidlc:retro` |
 
 - Suggesting a review / test cases after coding: ask only once, do not repeat if the user declines.
 

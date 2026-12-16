@@ -134,7 +134,7 @@ The name is only for browsing directories. The projects a document touches are d
 
 **General rules**
 
-- Every document (including test cases, reviews, bug fixes) always belongs to a spec. If you don't name one, Claude finds a matching spec; if there is none, it creates a new spec and tells you its name.
+- Every document (including test cases, reviews, bug fixes) always belongs to a spec. If you don't name one, Claude finds a matching spec; if there is none, it creates a new spec and tells you its name. Exception: a review in a repo with no spec directory (not using AIDLC) → Claude asks where to save the report, it does not create a spec.
 - Detail not stated: if the spec has only one detail, it is used; if it has several, Claude asks; if there is none yet, Claude proposes a name for you to confirm.
 - Projects that don't do SRS/BD can still use it: `requirements.md` is written directly in the detail.
 - With an SRS: each detail's `requirements.md` extracts BR/FR from the SRS (keeping IDs for traceability). A detail may add project-specific technical requirements; Claude marks these items so the dev can tell the team to update the SRS.

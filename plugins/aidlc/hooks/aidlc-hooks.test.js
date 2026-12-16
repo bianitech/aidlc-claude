@@ -76,6 +76,7 @@ const pre = (file, transcript, session_id = sid) =>
   run('pre-tool-use', { cwd: repo, session_id, transcript_path: transcript, tool_name: 'Edit', tool_input: { file_path: path.join(repo, file) } });
 assert.strictEqual(pre('src/a.ts', afterRead, sid + 'r'), '');
 assert.strictEqual(pre('docs/x.md', empty), '');
+assert.strictEqual(pre('docs/retro/2026-12-16-abc.yml', empty), '', 'retro log is not code');
 o = pre('src/a.ts', empty);
 assert(JSON.parse(o).hookSpecificOutput.permissionDecision === 'deny' && o.includes('overview.md') && o.includes('product.md'), 'pre deny: ' + o);
 assert.strictEqual(pre('src/a.ts', empty), '', 'block only once per session');
@@ -92,3 +93,7 @@ assert.strictEqual(run('stop', 'not json'), '');
 assert.strictEqual(run('stop', { transcript_path: '/khong/ton/tai.jsonl' }), '');
 
 console.log('ALL PASS');
+
+// Stop: retro log .yml inside {retro_dir} is not treated as code
+assert.strictEqual(run('stop', { cwd: repo, transcript_path: jsonl([user('ghi retro'), tool('Write', path.join(repo, 'docs', 'retro', 'x.yml'))]) }), '', 'retro log stop');
+assert(run('stop', { cwd: repo, transcript_path: jsonl([user('sửa config'), tool('Write', path.join(repo, 'ci.yml'))]) }).includes('Review:'), 'yml outside retro_dir is still code');

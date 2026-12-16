@@ -13,15 +13,27 @@ const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const norm = (p) => String(p || '').replace(/\\/g, '/');
 const out = (obj) => process.stdout.write(JSON.stringify(obj));
 
+// Absolute path of a directory key in aidlc.config.yml (no config/key → default).
+function configDir(cwd, key, def) {
+  let rel = def;
+  try {
+    const m = fs.readFileSync(path.join(cwd, 'aidlc.config.yml'), 'utf8').match(new RegExp(`^${key}:\\s*["']?([^\\s"'#]+)`, 'm'));
+    if (m) rel = m[1];
+  } catch (_) { /* no config → default */ }
+  return norm(path.resolve(cwd, rel)).replace(/\/$/, '');
+}
+
+// Code file = not a document and not inside {retro_dir} (retro logs .yml written by the retro skill are not code).
+function isCode(file, cwd) {
+  const f = norm(file).toLowerCase();
+  if (DOC_EXT.has(path.extname(f))) return false;
+  return !cwd || !f.startsWith(configDir(cwd, 'retro_dir', 'docs/retro').toLowerCase() + '/');
+}
+
 // Steering of the open repo: { abs, files }, or null if the repo has no steering directory.
 function steeringInfo(cwd) {
   if (!cwd) return null;
-  let rel = 'docs/steerings';
-  try {
-    const m = fs.readFileSync(path.join(cwd, 'aidlc.config.yml'), 'utf8').match(/^steering_dir:\s*["']?([^\s"'#]+)/m);
-    if (m) rel = m[1];
-  } catch (_) { /* no config → default */ }
-  const abs = norm(path.resolve(cwd, rel)).replace(/\/$/, '');
+  const abs = configDir(cwd, 'steering_dir', 'docs/steerings');
   if (!fs.existsSync(abs)) return null;
   const files = [];
   for (const d of fs.readdirSync(abs, { withFileTypes: true })) {
@@ -65,7 +77,7 @@ function preToolUse(input) {
   const raw = ti.file_path || ti.notebook_path;
   if (!info || !raw || !input.session_id || !input.transcript_path) return;
   const file = norm(path.resolve(input.cwd, raw)).toLowerCase();
-  if (DOC_EXT.has(path.extname(file)) || !file.startsWith(norm(path.resolve(input.cwd)).toLowerCase() + '/')) return;
+  if (!isCode(file, input.cwd) || !file.startsWith(norm(path.resolve(input.cwd)).toLowerCase() + '/')) return;
   const marker = path.join(os.tmpdir(), `aidlc-steering-gate-${String(input.session_id).replace(/[^\w-]/g, '')}`);
   if (fs.existsSync(marker) || steeringRead(readTranscript(input.transcript_path), info)) return;
   fs.writeFileSync(marker, '');
@@ -159,7 +171,7 @@ function stop(input) {
   const { before, thisTurn: files } = editedFiles(entries);
   if (!files.length) return;
   const sid = String(input.session_id || '').replace(/[^\w-]/g, '');
-  const code = files.filter((f) => !DOC_EXT.has(path.extname(f).toLowerCase()));
+  const code = files.filter((f) => isCode(f, input.cwd));
   const tasks = [];
   // Suggest review once per session: marker keyed by session_id, like preToolUse.
   const reviewMarker = sid && path.join(os.tmpdir(), `aidlc-review-${sid}`);
