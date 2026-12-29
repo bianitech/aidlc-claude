@@ -45,6 +45,8 @@ Plugin `aidlc` hướng đến xử lý bài toán tổng quát: một hệ th�
 
 > Lưu ý: plugin vẫn hoạt động bình thường với dự án đơn lẻ (chỉ một project). Khi đó `overview.md` chỉ liệt kê một project và mỗi spec chỉ có một detail.
 
+**Bản gọn cho dự án đơn: `aidlc-lite`.** Marketplace này còn có plugin `aidlc-lite`: không tạo SRS / BD, không chia theo project hay detail, mọi tài liệu của một feature nằm chung một thư mục. Plugin gồm 4 skill: `spec-dev`, `testcase`, `review`, `retro`. Mỗi dự án chỉ bật một trong hai plugin. Phần còn lại của tài liệu này nói về `aidlc`; với `aidlc-lite`, xem [plugins/aidlc-lite/README.md](plugins/aidlc-lite/README.md) (tiếng Anh).
+
 ### Các skill
 
 Plugin gồm 5 skill, mỗi skill phụ trách một nhóm công việc trong quy trình (chi tiết phase ở mục 1.3, cách dùng ở mục 5):
@@ -248,6 +250,8 @@ claude plugin install aidlc@biani-aidlc
 ```
 
 Đang mở session Claude thì gõ `/reload-plugins` để nạp plugin, không cần khởi động lại.
+
+Muốn dùng bản gọn thì cài `aidlc-lite@biani-aidlc` thay cho `aidlc@biani-aidlc`; ở cách 2 và 3 cũng thay tên plugin tương tự.
 
 #### Cách 2: UI của VS Code extension
 

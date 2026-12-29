@@ -45,6 +45,8 @@ The `aidlc` plugin targets a general problem: a system usually consists of sever
 
 > Note: the plugin works just as well for a single-project system. In that case `overview.md` lists only one project and each spec has only one detail.
 
+**Lightweight version for a single project: `aidlc-lite`.** This marketplace also has the `aidlc-lite` plugin: no SRS / BD, no split by project or detail, and all documents of a feature live in one directory. It has 4 skills: `spec-dev`, `testcase`, `review`, `retro`. Enable only one of the two plugins per project. The rest of this document covers `aidlc`; for `aidlc-lite` see [plugins/aidlc-lite/README.md](plugins/aidlc-lite/README.md).
+
 ### Skills
 
 The plugin has 5 skills, each covering one group of work in the process (phases in section 1.3, usage in section 5):
@@ -248,6 +250,8 @@ claude plugin install aidlc@biani-aidlc
 ```
 
 With a Claude session open, type `/reload-plugins` to load the plugin, no restart needed.
+
+To use the lightweight version, install `aidlc-lite@biani-aidlc` instead of `aidlc@biani-aidlc`; in options 2 and 3, replace the plugin name the same way.
 
 #### Option 2: VS Code extension UI
 
