@@ -1,30 +1,110 @@
 # aidlc-lite — Lightweight AI Development Lifecycle for Claude Code
 
-A plugin that helps Claude follow a documented workflow: understand the project (steering) → requirements → design → tasks → code → test cases → review. Designed for **a single project** (not a monorepo or multi-project system). All documents for a feature live in one flat directory.
+## Table of contents
 
-The plugin does not generate SRS/BD documents. Projects that already have SRS, BD or other requirement documents can still pass them as input.
+- [Introduction](#introduction)
+  - [Choosing aidlc or aidlc-lite](#choosing-aidlc-or-aidlc-lite)
+  - [Skills](#skills)
+  - [Detailed documentation](#detailed-documentation)
+- [1. Installation](#1-installation)
+  - [1.1. Requirements](#11-requirements)
+  - [1.2. Install the plugin](#12-install-the-plugin)
+  - [1.3. Verify and update](#13-verify-and-update)
+  - [1.4. Try it without installing](#14-try-it-without-installing)
+- [2. Quick start](#2-quick-start)
+- [3. Project configuration](#3-project-configuration)
+- [4. Directory structure](#4-directory-structure)
+- [5. Automatic behavior (hooks)](#5-automatic-behavior-hooks)
+- [6. FAQ](#6-faq)
 
-| Skill | Command | When to use |
-|-------|---------|-------------|
-| `spec-dev` | `/aidlc-lite:spec-dev` | Create steering; write requirements → design → tasks then code; bug fixes, change requests, small features |
-| `testcase` | `/aidlc-lite:testcase` | Generate test cases from any requirement source; export Excel |
-| `review` | `/aidlc-lite:review` | Review code, generate a report with checklists for devs and tech leads |
-| `retro` | `/aidlc-lite:retro` | Update perspectives from retro logs (auto-logged when you correct Claude's output); record feedback for the plugin owner |
+## Introduction
 
-Typing a command is not required: speak naturally ("create a spec for the login screen", "review the code I just changed") and Claude picks the matching skill.
+The `aidlc-lite` plugin helps Claude Code follow a documented process: understand the project (steering) → requirements → design → tasks → code → test cases → review. It is for **a single project**, not a monorepo or a multi-project system. All documents of a feature live in one directory.
+
+The plugin does not create SRS / BD. If the project already has SRS, BD or other documents, they can still be used as input.
+
+### Choosing `aidlc` or `aidlc-lite`
+
+The AI-DLC process comes as two plugins, for two project sizes. Both write documents, wait for your approval, and only then code.
+
+- **`aidlc`** is the full version, for systems with several services and teams. Each feature goes from a customer-facing specification (SRS), to an overall design (BD), a detailed design per service, then code, test cases and review. The plugin also manages system-wide documents such as architecture, coding conventions and technical decisions.
+- **`aidlc-lite` (this plugin)** is the lightweight version, for a single project. You describe the project once in a few files called steering (domain, stack, code structure). After that each feature needs only three files: `requirements.md` (what to do), `design.md` (how to do it), `tasks.md` (the steps), then code, test cases and review. A bug or a small change needs only one file.
+
+Detailed comparison:
+
+| | `aidlc` | `aidlc-lite` |
+| --- | --- | --- |
+| Best for | Systems with several services and teams; projects that must hand over documents to a customer | A single project, a small team or one person |
+| Foundation documents | SRD, SAD; TDD and playbook for each service | Steering: `product.md`, `tech.md`, `structure.md` |
+| Feature documents | SRS, BD, API contract, DB design, Detail Design per service | `requirements.md`, `design.md`, `tasks.md` |
+| Requirement changes, bug fixes | A separate change record; closing the change updates SRS, API, DB | One `cr_*.md` or `fixbug_*.md` file in the feature directory |
+| Testing | Test cases, cross-feature test suites, test plan | Test cases |
+| Technical decisions | SDD, RFC, ADR | None |
+| File export | Word (SRS, BD), Excel (test cases) | Excel (test cases) |
+| Number of skills | 7 | 4 |
+| Trade-off | More documents and more approvals | No SRS / BD, no per-service documentation |
+
+- The customer needs SRS / BD, or a feature often touches two or more services: choose `aidlc`.
+- Otherwise, or if unsure: start with `aidlc-lite`.
+
+Enable only **one** of the two plugins per project: with both enabled, hooks run twice and the skills overlap. The two plugins use different `docs/` structures and do not convert between them, so choose at the start of the project. See the [aidlc README](../aidlc/README.md).
+
+### Skills
+
+| Skill | Command | Use when |
+| --- | --- | --- |
+| `spec-dev` | `/aidlc-lite:spec-dev` | Create steering; write requirements → design → tasks, then code; bug fixes, change requests, small features |
+| `testcase` | `/aidlc-lite:testcase` | Generate test cases from any requirement source; export to Excel |
+| `review` | `/aidlc-lite:review` | Review code and generate a report with checklists for the dev and the tech lead |
+| `retro` | `/aidlc-lite:retro` | Update perspectives from retro logs; write feedback for the plugin owner |
+
+You do not have to type commands: speak naturally ("create a spec for the login screen", "review the code I just changed") and Claude picks the skill. Type the command when Claude picks the wrong one.
+
+### Detailed documentation
+
+| Document | Read when |
+| --- | --- |
+| [Document types](../../docs/en/aidlc-lite/documents.md) | You need to know what each steering, requirements, design, tasks, fixbug... file contains and who reads it |
+| [Skill usage guide](../../docs/en/aidlc-lite/usage.md) | You need sample commands, how to work with each skill, perspectives and retro |
 
 ---
 
 ## 1. Installation
 
-**Requirements**
+### 1.1. Requirements
 
-- Node.js (runs the plugin's hooks).
-- Python 3 — runs document check scripts; Excel test case export also needs `pip install openpyxl`.
+- Claude Code or the Claude VS Code extension.
+- Node.js: runs the plugin hooks.
+- Python 3: runs the document check scripts. Exporting test cases to Excel also needs `pip install openpyxl`.
 
-### Try without installing (single session)
+### 1.2. Install the plugin
 
-`--plugin-dir` takes the plugin root directory (containing `.claude-plugin/plugin.json`), not a git URL:
+The marketplace is named `biani-aidlc` and lives in the repo `https://github.com/bianitech/aidlc-claude.git`. The steps below install at project scope so the whole team shares the plugin. Choose one of the two options.
+
+**Option 1: command line.** Run in the project root:
+
+```bash
+claude plugin marketplace add https://github.com/bianitech/aidlc-claude.git --scope project
+claude plugin install aidlc-lite@biani-aidlc --scope project
+```
+
+**Option 2: VS Code extension UI.**
+
+1. Open the project, open Claude, type `/plugins`.
+2. **Marketplaces** tab: add `https://github.com/bianitech/aidlc-claude.git`.
+3. **Plugins** tab: select `aidlc-lite`, click **Install**, choose the **project** scope.
+
+The configuration is written to the project's `.claude/settings.json`; commit this file so the whole team shares it. To use the plugin only for yourself, replace `--scope project` with `--scope local`.
+
+### 1.3. Verify and update
+
+- If a Claude session is open, type `/reload-plugins` to load the plugin.
+- The installation succeeded when `/aidlc-lite:` shows 4 commands and `/hooks` shows the plugin hooks.
+- When a new version is released: run `claude plugin marketplace update biani-aidlc`, then `/reload-plugins`.
+
+### 1.4. Try it without installing
+
+For one session, from a clone of the `ai-skills` repo. `--plugin-dir` takes the plugin root directory, not a git URL:
 
 ```bash
 # Vietnamese version
@@ -34,238 +114,106 @@ claude --plugin-dir <ai-skills>/source/plugins/aidlc-lite
 claude --plugin-dir <ai-skills>/dict/claude/plugins/aidlc-lite
 ```
 
-### Install at project scope (CLI and VS Code extension)
-
-The marketplace is named `biani-aidlc`, hosted at `https://github.com/bianitech/aidlc-claude.git` (or the `dict/claude` directory of `ai-skills`). Pick one option.
-
-**Option 1: CLI.** Run in your terminal at the root of the project:
-
-```bash
-claude plugin marketplace add https://github.com/bianitech/aidlc-claude.git --scope project
-claude plugin install aidlc-lite@biani-aidlc --scope project
-```
-
-**Option 2: UI.** Open the project, then:
-
-1. Open Manage Plugins (or type `/plugins` in a Claude session).
-2. Under **Marketplaces**, add the marketplace using the path to the directory containing `.claude-plugin/` (`dict/claude`), or the repo's git URL.
-3. Under **Plugins**, select `aidlc-lite`, click **Install**, and choose **project** scope.
-
-- Configuration is written to `.claude/settings.json`. Commit this file to share with the team.
-- Prefer the git URL for teams. Local paths only work on machines with that exact path.
-- For personal use in this project only: replace `--scope project` with `--scope local` (written to `.claude/settings.local.json`).
-- Installed via terminal while a Claude session is open: run `/reload-plugins` to load it without restarting.
-- Update when a new version is released: `claude plugin marketplace update biani-aidlc`. Local marketplaces are read in place and take effect on the next session or after `/reload-plugins`.
-
-### After installing
-
-Enable only one of `aidlc` or `aidlc-lite` per project: enabling both causes hooks to run twice and overlapping skills to compete.
-
-Type `/aidlc-lite:` to see the 4 commands. Type `/hooks` to confirm the plugin's hooks are loaded.
-
 ---
 
 ## 2. Quick start
 
-1. **(Optional) Create config.** Copy [`shared/aidlc.config.yml`](shared/aidlc.config.yml) to the project root, keeping only the keys you want to override. Without it, defaults are used.
-2. **Create steering for the project** (once, updated when the project evolves):
-   ```text
-   /aidlc-lite:spec-dev create steering for this project
-   ```
-   Claude analyzes the code/README, drafts `product.md` → `tech.md` → `structure.md` at the rules/pattern level (specific cases split into `details/`), stopping at each file for your approval.
-3. **Build your first feature** — see [section 5](#5-typical-workflows).
-
----
-
-## 3. Configuration — `aidlc.config.yml`
-
-Placed at the project root. All paths are relative to the project root.
-
-| Key | Default | Meaning |
-|-----|---------|---------|
-| `specs_dir` | `docs/specs` | Root containing all specs |
-| `steering_dir` | `docs/steering` | Project steering: `product.md` (entry point), `tech.md`, `structure.md`, optional `details/` |
-| `template_dir` | `docs/templates` | Project templates: `testcase.xlsx` (Excel export), `testcase.md` (test case file structure) |
-| `perspective_dir` | `docs/perspectives` | Project perspective files (see [section 6](#6-perspective--project-viewpoints)) |
-| `retro_dir` | `docs/retro` | Retro logs and feedback for the plugin owner (see [section 6.1](#61-retro--auto-updating-perspectives)) |
-| `review_impact_analysis` | `false` | `aidlc-lite:review` analyzes impact scope of code changes (`true` enables the "Impact scope" table in reports) |
-
-Example overriding only the specs directory:
-
-```yaml
-specs_dir: specs
-```
-
----
-
-## 4. Spec directory structure
-
-Each feature is a spec directory containing all of its documents directly.
-
-```
-{specs_dir}/
-└── article-management/              # one spec = one feature
-    ├── requirements.md              # (aidlc-lite:spec-dev)
-    ├── design.md
-    ├── tasks.md
-    ├── plan_{plan}.md               # quick flow: small feature
-    ├── fixbug_{bug}.md              # quick flow: bug fix
-    ├── cr_{cr}.md                   # quick flow: change request
-    ├── testcases/                   # (aidlc-lite:testcase)
-    └── reviews/
-        └── {task}-YYMMDD-HHmm.md    # (aidlc-lite:review)
-```
-
-**General rules**
-
-- Every document (including test cases, reviews, bug fixes) belongs to a spec. If you do not name one, Claude finds a matching spec or creates a new one and reports its name. Exception: reviewing in a repo without a specs directory — Claude asks where to save the report.
-- Each spec has one set of requirements/design/tasks. Work large enough to implement separately → create a separate spec.
-- Existing documents (SRS, BD, BRD, wireframes…) can be placed in the spec directory or passed directly to Claude. `requirements.md` is still written in full, with the source recorded in `based-on`.
-
----
-
-## 5. Typical workflows
-
-### 5.1. New feature
+**Step 1. Create steering**, once per project:
 
 ```text
-/aidlc-lite:spec-dev create spec for article management
+/aidlc-lite:spec-dev create steering for this project
 ```
 
-Claude drafts `requirements.md` → `design.md` → `tasks.md`, **stopping at each step for your confirmation**. Then:
+**Step 2. Build a feature:**
 
 ```text
-/aidlc-lite:spec-dev implement tasks of article-management
-```
-
-### 5.2. Bug fix, change request, small feature (Quick Flow)
-
-```text
-fix bug: cannot save article when title contains emoji
-```
-
-Claude drafts a single file (`fixbug_{bug}.md`, `cr_{cr}.md` or `plan_{plan}.md`) in the matching spec directory and waits for approval before coding. If the actual scope turns out larger than expected, Claude suggests switching to the full spec flow.
-
-Very small changes (text tweak, obvious single condition) → Claude edits directly without creating a file.
-
-### 5.3. Test cases
-
-```text
+/aidlc-lite:spec-dev create a spec for article management
+/aidlc-lite:spec-dev implement the tasks of article-management
 /aidlc-lite:testcase write test cases for article-management
-/aidlc-lite:testcase export excel test cases for article-management
-```
-
-Claude reads every requirement source you provide (files, URLs, prompts, mockups) and documents in the spec directory, writing to `{spec}/testcases/{name}.md` (edited in place on updates; Excel exports are `{name}-{version}.xlsx`). Claude chooses how to split files (whole spec or per business group) and reports it. If `{template_dir}/testcase.xlsx` exists, Excel uses that template.
-
-### 5.4. Review
-
-```text
 /aidlc-lite:review review the code just written for article-management
 ```
 
-The report has 3 parts: **Code Review** (verified issues found by AI), **Domain Review** (checklist for devs), **Architecture Review** (system-level checklist for tech leads, or devs when not using MRs). After fixing, say "review again" → Claude updates the same report and keeps history per round. Impact scope analysis is off by default; enable with `review_impact_analysis: true` in `aidlc.config.yml`. File names follow review scope:
+Claude stops for your approval after each document and before coding. Run the review in a new session.
 
-| Scope | File name |
-|-------|-----------|
-| One feature | `{feature-name}-YYMMDD-HHmm.md` |
-| Whole spec | `full-...` |
-| Per `plan_{plan}.md` | `plan-{plan}-...` |
-| Per CR / bug fix | `cr-{cr}-...` / `fixbug-{bug}-...` |
-
-Review in a **new session**: the session that wrote the code has a hard time spotting its own mistakes.
-
----
-
-## 6. Perspective — project viewpoints
-
-Perspectives are team notes on **how to write** each document type: focus areas, level of detail, terminology, common mistakes. Claude reads the matching file right before drafting that document. Missing file → skipped.
-
-Besides `retro` (section 6.1), skills can update perspectives when needed and always report what was written.
-
-| File in `{perspective_dir}/` | Applies to |
-|------------------------------|------------|
-| `steering.md` | `product.md`, `tech.md`, `structure.md` |
-| `spec/requirements.md`, `spec/design.md`, `spec/task.md` | requirements, design, tasks |
-| `spec/plan.md`, `spec/cr.md`, `spec/fixbug.md` | Quick Flow |
-| `testcase.md` | Test cases |
-| `review.md` | Review report |
-
-**Precedence on conflict:** your request in the session → mandatory skill rules (format, template, gates) → requirement/spec/steering docs → perspective → skill default guidance.
-
-Perspectives are not a source of business requirements: Claude does not add or remove requirements based on a perspective.
-
-Example `docs/perspectives/review.md`:
-
-```markdown
-- Prioritize authorization checks on every mutating API.
-- Queries inside loops are always ❌ Required.
-- Extra checklist:
-  - [ ] Logs must not contain user phone numbers or emails.
-```
-
-### 6.1. Retro — auto-updating perspectives
-
-When you correct, criticize or ask Claude to redo output (documents or code) produced by an `aidlc-lite` skill, Claude automatically writes a retro log to `{retro_dir}/{date}-{session}.yml` without asking. Each issue records its root cause, lesson, and target:
-
-| Root cause | Target |
-|------------|--------|
-| Project-specific convention | Matching perspective file |
-| Missing skill guidance, or guidance exists but Claude did not follow it | `{retro_dir}/feedback.md` for the plugin owner |
-| Feature-specific or requirement error | Logged only |
-
-Retro logs do **not** modify perspectives automatically. To apply them, run:
+**For a bug fix or a small change**, just say it:
 
 ```text
-/aidlc-lite:retro
+fix bug: an article cannot be saved when its title contains an emoji
 ```
 
-Claude reads unprocessed issues (`status: new`), updates perspectives, writes anonymized feedback, and marks entries `applied` / `skipped` so they are not scanned again. The plugin owner collects `feedback.md` from projects.
-
-### 6.2. Default viewpoints and readers per document
-
-Each document is written from a specific viewpoint for a specific audience to accomplish a concrete job. This table is for reference; the actual instructions live in each skill's flow. If your project has different readers, record it in the matching perspective file.
-
-| Document | Viewpoint | Primary reader | Secondary reader | Reader's goal | Reader's prior knowledge |
-|----------|-----------|----------------|------------------|---------------|--------------------------|
-| Steering `tech.md`, `structure.md` | Tech lead / architect describing current standards | Dev | AI agent, tech lead from another project | Understand system and conventions to code to standard | New dev: knows the stack; does not know project architecture or conventions |
-| Steering `product.md` | BA / PO describing the business domain | Dev | AI agent, QA | Understand domain and actors before reading specs or coding | New dev: knows the stack; does not know the domain |
-| `requirements.md` | Project BA describing observable behavior | Dev / executing AI | QA | Know exactly what to build and acceptance criteria | Has read steering; does not know feature requirements |
-| `design.md` | Project senior dev | Dev / implementing AI | Tech lead reviewer | Implement design accurately; tech lead approves technical direction | Has read steering and `requirements.md`; knows the codebase |
-| `tasks.md` | Tech lead assigning work | Executing AI agent / dev | — | Execute tasks in order and know when done | No drafting-session context; only has steering, `requirements.md`, `design.md` |
-| `plan_{plan}.md` | Dev proposing an approach | Plan approver | Executing AI | Approve approach, then execute | Knows codebase and requirements; does not know chosen approach |
-| `fixbug_*.md` | Investigating dev: symptom → root cause → fix | Tech lead reviewer | QA retest | Approve fix; QA knows what to retest and impact area | Knows system; does not know this bug or root cause |
-| `cr_*.md` | BA / dev describing changes vs original | CR approver (PM, customer) | Dev, QA | Decide approval; dev and QA know what changes | Knows original spec; does not know change details |
-| Test cases | QA designer acting as end user | Executing tester | Dev, accepting customer | Run steps and verify pass/fail | Knows how to use the app; does not know the code |
-| Review report | Per section: reviewer (Code Review), dev checklist (Domain Review), system-level prompts (Architecture Review) | Dev (Code Review, Domain Review); tech lead, or dev without MR (Architecture Review) | — | Dev fixes findings and self-checks; reviewer knows what to inspect and decides merge | Dev knows the code change; reviewer knows the system, may not have read the diff |
+Details for each skill: [Skill usage guide](../../docs/en/aidlc-lite/usage.md).
 
 ---
 
-## 7. Automatic behavior (hooks)
+## 3. Project configuration
 
-The plugin installs 4 hooks (SessionStart, PreToolUse, PostToolUse, Stop) that run in every Claude Code session with the plugin enabled:
+`aidlc.config.yml` is optional. Without it the plugin uses the defaults; new projects should keep the defaults. To change them, copy [aidlc.config.yml](shared/aidlc.config.yml) to the project root and keep only the keys you need to change. All paths are relative to the project root.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `specs_dir` | `docs/specs` | Where all specs live |
+| `steering_dir` | `docs/steering` | Project steering |
+| `template_dir` | `docs/templates` | Project templates: `testcase.xlsx` (Excel export), `testcase.md` (test case file structure) |
+| `perspective_dir` | `docs/perspectives` | [Perspectives](../../docs/en/aidlc-lite/usage.md#7-perspectives): the team's views on how to write each document type |
+| `retro_dir` | `docs/retro` | [Retro logs](../../docs/en/aidlc-lite/usage.md#8-retro) and feedback for the plugin owner |
+| `review_impact_analysis` | `false` | `true`: the review report also has an impact scope table |
+
+---
+
+## 4. Directory structure
+
+Based on the default configuration. The name in parentheses is the skill that creates the document. Contents of each type: [Document types](../../docs/en/aidlc-lite/documents.md).
+
+```text
+project-root/
+├── aidlc.config.yml                 # (optional) section 3
+└── docs/
+    ├── steering/                    # shared project knowledge        (spec-dev)
+    │   ├── product.md               # entry point: domain, terms, Steering Map
+    │   ├── tech.md                  # stack, coding standards
+    │   ├── structure.md             # architecture, code directory structure
+    │   └── details/                 # (optional) specific cases
+    ├── specs/
+    │   └── article-management/      # one spec = one feature
+    │       ├── requirements.md      # what to do                      (spec-dev)
+    │       ├── design.md            # how to do it                    (spec-dev)
+    │       ├── tasks.md             # in what order                   (spec-dev)
+    │       ├── plan_{plan}.md       # small feature                   (spec-dev)
+    │       ├── fixbug_{bug}.md      # bug fix                         (spec-dev)
+    │       ├── cr_{cr}.md           # change request                  (spec-dev)
+    │       ├── testcases/           #                                 (testcase)
+    │       └── reviews/             #                                 (review)
+    ├── perspectives/                # (optional) team perspectives
+    ├── templates/                   # (optional) custom templates
+    └── retro/                       # retro logs, feedback            (retro)
+```
+
+---
+
+## 5. Automatic behavior (hooks)
 
 | When | What the plugin does |
-|------|----------------------|
-| Session starts | Injects rules: prioritize AIDLC workflow, treat steering files as project rules (CLAUDE.md and project rules still win on conflict) |
-| Session starts, repo has steering directory | Injects steering file list, reminds Claude to read steering before analyzing, designing, or coding — even for small changes |
-| Claude is about to edit a code file while steering is unread | Blocks that edit (once per session) and lists the steering files to read |
-| Claude just created `{specs_dir}/{spec}/tasks.md` | Reminds Claude to ask you once whether to create test cases |
-| End of turn with code edits | For significant changes, suggests review and test cases; small changes are skipped |
-| End of turn with code edits while steering was never read | Writes a steering-violation retro log (silently), reads steering, re-checks the changes and reports any conflicts |
-| End of turn with file edits in an `aidlc-lite` skill session | If you corrected skill output, writes a retro log (silently) — see [section 6.1](#61-retro--auto-updating-perspectives) |
+| --- | --- |
+| A session starts | Loads the rules: prefer the AIDLC process, treat steering as project rules |
+| A session starts and the repo has a steering directory | Loads the list of steering files and reminds Claude to read them before analyzing, proposing solutions or coding |
+| Claude is about to edit code and the session has not read steering yet | Blocks once per session and lists the files to read |
+| Claude has just created `tasks.md` of a spec | Asks you once whether to create test cases |
+| A turn that edited code ends | Suggests a review and test cases if the change is significant |
+| A turn that edited code ends and the session has not read steering | Writes a retro log, reads steering, then re-checks the change |
+| A turn that edited files ends, in a session that used an aidlc-lite skill | If you just corrected a skill's output, writes a [retro log](../../docs/en/aidlc-lite/usage.md#8-retro) |
 
-Each suggestion is asked only once — decline and Claude will not repeat it. The Stop hook adds one short Claude turn whenever code is edited, or files are edited in a session using an `aidlc-lite` skill.
-
-To disable all automatic behavior: disable the plugin via `/plugin`.
+Each suggestion is made only once; if you decline, Claude does not repeat it. The end-of-turn hook costs one short extra turn. To turn everything off, disable the plugin with `/plugin`.
 
 ---
 
-## 8. FAQ
+## 6. FAQ
 
-**Claude does not pick the right skill?** Invoke it directly (`/aidlc-lite:spec-dev`, ...) or say "use the aidlc-lite:spec-dev skill".
+**Claude does not call the right skill?** Type the command directly, e.g. `/aidlc-lite:spec-dev`.
 
-**Want to stop at a draft without coding?** Spec flow and Quick Flow always stop for approval. Just do not confirm the next step.
+**No `/aidlc-lite:` commands?** Check that the plugin is installed (section 1.2) and type `/reload-plugins`.
 
-**Already have old docs in another layout?** The plugin reads/writes using the layout in [section 4](#4-spec-directory-structure). Move existing docs into `{specs_dir}/{spec}/...` before using it.
+**Want to stop at the draft, without coding?** Claude always stops for approval. Just do not confirm the next step.
 
-**Steering contradicts CLAUDE.md?** CLAUDE.md and project rules win; non-conflicting parts of steering still apply.
+**Already have documents in another structure?** The plugin only reads and writes the structure in [section 4](#4-directory-structure). Move old documents into `docs/specs/{spec}/` first.
+
+**Steering conflicts with CLAUDE.md?** CLAUDE.md and the project rules win; the non-conflicting parts still apply.

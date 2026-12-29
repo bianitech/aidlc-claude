@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// AIDLC plugin hooks. Usage: node aidlc-hooks.js <session-start|pre-tool-use|post-tool-use|stop>
-// Reads JSON input from stdin, prints JSON output to stdout. Any error → exit 0 silently so the session is never blocked.
+// AIDLC plugin hooks. Usage: node aidlc-hooks.js <session-start|pre-tool-use|stop>
+// Reads JSON input from stdin, prints JSON output to stdout. Any error → silent exit 0 so the session is never blocked.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,96 +13,76 @@ const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const norm = (p) => String(p || '').replace(/\\/g, '/');
 const out = (obj) => process.stdout.write(JSON.stringify(obj));
 
-// Absolute path of a directory key in aidlc.config.yml (no config/key → default).
-function configDir(cwd, key, def) {
-  let rel = def;
+// Absolute path of the documents directory (`docs_dir` in .aidlc/config.yml, default `docs`).
+function docsDir(cwd) {
+  let rel = 'docs';
   try {
-    const m = fs.readFileSync(path.join(cwd, 'aidlc.config.yml'), 'utf8').match(new RegExp(`^${key}:\\s*["']?([^\\s"'#]+)`, 'm'));
+    const m = fs.readFileSync(path.join(cwd, '.aidlc', 'config.yml'), 'utf8').match(/^docs_dir:\s*["']?([^\s"'#]+)/m);
     if (m) rel = m[1];
   } catch (_) { /* no config → default */ }
   return norm(path.resolve(cwd, rel)).replace(/\/$/, '');
 }
 
-// Code file = not a document and not inside {retro_dir} (retro logs .yml written by the retro skill are not code).
+// Code file = not a document and not inside {docs_dir} (mockups, Excel test cases...) or .aidlc/ (config, retro logs).
 function isCode(file, cwd) {
   const f = norm(file).toLowerCase();
   if (DOC_EXT.has(path.extname(f))) return false;
-  return !cwd || !f.startsWith(configDir(cwd, 'retro_dir', 'docs/retro').toLowerCase() + '/');
+  return !cwd || ![docsDir(cwd), norm(path.resolve(cwd, '.aidlc'))].some((d) => f.startsWith(d.toLowerCase() + '/'));
 }
 
-// Steering of the open repo: { abs, files }, or null if the repo has no steering directory.
-function steeringInfo(cwd) {
+// AIDLC documents of the open repo: { abs, readme, services } or null. Recognized by `id: DOCS`, because many repos have their own docs/README.md.
+function projectDocs(cwd) {
   if (!cwd) return null;
-  const abs = configDir(cwd, 'steering_dir', 'docs/steerings');
-  if (!fs.existsSync(abs)) return null;
-  const files = [];
-  for (const d of fs.readdirSync(abs, { withFileTypes: true })) {
-    if (d.isFile() && d.name.endsWith('.md')) files.push(`${abs}/${d.name}`);
-    else if (d.isDirectory()) {
-      for (const f of fs.readdirSync(path.join(abs, d.name))) if (f.endsWith('.md')) files.push(`${abs}/${d.name}/${f}`);
-    }
-  }
-  return { abs, files };
+  const abs = docsDir(cwd);
+  const readmePath = `${abs}/README.md`;
+  if (!fs.existsSync(readmePath)) return null;
+  const readme = fs.readFileSync(readmePath, 'utf8');
+  if (!/^id:\s*DOCS\b/m.test(readme)) return null;
+  const dir = `${abs}/services`;
+  const services = fs.existsSync(dir) ? fs.readdirSync(dir).filter((s) => fs.existsSync(`${dir}/${s}/README.md`)) : [];
+  return { abs, readme, services };
 }
 
-const STEERING_RULE =
-  'Before analyzing, designing, choosing a solution or editing code for the project, you MUST read steering, even for small changes, ' +
-  'following a mockup or Vibe code. Do not judge a request as "small" to skip it.';
+// The session has a non-edit tool call touching {docs_dir}/services: Read, Grep, Glob, Bash cat (absolute or relative path)...
+function servicesRead(entries, cwd, info) {
+  const rel = norm(path.relative(cwd, info.abs)).toLowerCase();
+  const inside = `/${path.basename(path.resolve(cwd)).toLowerCase()}/${rel}/services`; // also covers the /d/... form of Git Bash
+  const relative = new RegExp(`(?<![\\w./-])(?:\\./)?${rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/services(?![\\w-])`);
+  return entries.some((e) => toolUses(e).some((b) => {
+    if (EDIT_TOOLS.has(b.name)) return false;
+    const text = JSON.stringify(b.input).replace(/\\+/g, '/').toLowerCase();
+    return text.includes(`${info.abs.toLowerCase()}/services`) || text.includes(inside) || relative.test(text);
+  }));
+}
 
-const STEERING_READ =
-  'The entry point is `{project}/product.md` (determine the project from overview.md); read the other steering files of the project per ' +
-  'Section 0 (Steering Map) of product.md — when writing or changing code, always read both `tech.md` and `structure.md`.';
-
-// Inject the AIDLC rules + steering (overview.md, file list) once per session start/compact, not again on every prompt.
+// Load the AIDLC rules and {docs_dir}/README.md once per session start/compact, not on every prompt.
 function sessionStart(input) {
   let text = fs.readFileSync(path.join(__dirname, 'session-context.md'), 'utf8');
-  const info = steeringInfo(input.cwd);
-  if (info) {
-    const overviewPath = `${info.abs}/overview.md`;
-    const overview = fs.existsSync(overviewPath) ? fs.readFileSync(overviewPath, 'utf8').slice(0, 8000) : '';
-    const others = info.files.filter((f) => f !== overviewPath);
-    text +=
-      `\nThis repo has steering at \`${info.abs}\`.\n` +
-      `AIDLC steering: ${STEERING_RULE} If the request is unrelated to the project's code/docs, ignore this.\n` +
-      `${STEERING_READ} Existing steering files: ${others.join(', ') || '(none yet)'}\n` +
-      (overview ? `\n--- ${overviewPath} ---\n${overview}\n` : '');
-  }
+  const info = projectDocs(input.cwd);
+  if (info) text += `\nThis repo has AIDLC documents at \`${info.abs}\`.\n\n--- ${info.abs}/README.md ---\n${info.readme.slice(0, 8000)}\n`;
   out({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } });
 }
 
-// Last guard: editing a code file in the repo while the session has not read steering → block once per session.
+// Last guard: editing a code file in the repo while the session has not read the service documents → block once per session.
 function preToolUse(input) {
-  const info = steeringInfo(input.cwd);
+  const info = projectDocs(input.cwd);
   const ti = input.tool_input || {};
   const raw = ti.file_path || ti.notebook_path;
-  if (!info || !raw || !input.session_id || !input.transcript_path) return;
+  if (!info || !info.services.length || !raw || !input.session_id) return;
+  if (!fs.existsSync(input.transcript_path || '')) return; // session not saved → cannot tell whether they were read, do not block by mistake
   const file = norm(path.resolve(input.cwd, raw)).toLowerCase();
   if (!isCode(file, input.cwd) || !file.startsWith(norm(path.resolve(input.cwd)).toLowerCase() + '/')) return;
-  const marker = path.join(os.tmpdir(), `aidlc-steering-gate-${String(input.session_id).replace(/[^\w-]/g, '')}`);
-  if (fs.existsSync(marker) || steeringRead(readTranscript(input.transcript_path), info)) return;
+  const marker = path.join(os.tmpdir(), `aidlc-docs-gate-${String(input.session_id).replace(/[^\w-]/g, '')}`);
+  if (fs.existsSync(marker) || servicesRead(readTranscript(input.transcript_path), input.cwd, info)) return;
   fs.writeFileSync(marker, '');
   out({
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',
       permissionDecision: 'deny',
       permissionDecisionReason:
-        `AIDLC: steering has not been read. ${STEERING_RULE} Read ${info.abs}/overview.md. ${STEERING_READ} ` +
-        `Existing steering files: ${info.files.join(', ')}. Re-check the solution against steering, then edit the code.`,
-    },
-  });
-}
-
-function postToolUse(input) {
-  const file = norm(input.tool_input && input.tool_input.file_path);
-  if (!/\/details\/[^/]+\/tasks\.md$/.test(file)) return;
-  const specDir = file.replace(/\/details\/[^/]+\/tasks\.md$/, '');
-  out({
-    hookSpecificOutput: {
-      hookEventName: 'PostToolUse',
-      additionalContext:
-        `AIDLC: just created ${file}. After the user approves tasks.md, if ${specDir}/testcases/ has no test cases ` +
-        'for this scope → ask the user one short question: do they want to create test cases with the aidlc:testcase skill. ' +
-        'Ask only once; do not ask again if the user declines.',
+        `AIDLC: this session has not read the conventions of the service. Read ${info.abs}/services/{service}/README.md of the service that contains the file being edited ` +
+        `and the files that its "When to read" table requires for this work, re-check the approach, and only then edit. Services with documents: ${info.services.join(', ')}. ` +
+        'If the service being edited is not in the list, or the user has explicitly said that reading the documents is not needed, run the edit again: the hook blocks only once per session.',
     },
   });
 }
@@ -117,13 +97,6 @@ function readTranscript(transcriptPath) {
     try { entries.push(JSON.parse(l)); } catch (_) { /* skip broken lines */ }
   }
   return entries;
-}
-
-// The session has a tool call (other than a file edit) touching the steering directory: Read, Grep, Glob, Bash cat...
-function steeringRead(entries, info) {
-  const dir = info.abs.toLowerCase();
-  return entries.some((e) => toolUses(e).some((b) =>
-    !EDIT_TOOLS.has(b.name) && JSON.stringify(b.input).replace(/\\+/g, '/').toLowerCase().includes(dir)));
 }
 
 const toolUses = (e) =>
@@ -154,7 +127,7 @@ function editedFiles(entries) {
   return { before: collect(entries.slice(0, start)), thisTurn: [...collect(entries.slice(start))] };
 }
 
-// The session used an output-producing aidlc skill (develop/spec/testcase/review) — via the Skill tool or a /aidlc:* command.
+// The session used an output-producing aidlc skill (every skill except retro) — via the Skill tool or an /aidlc:* command.
 const AIDLC_SKILL = /^\/?aidlc:(?!retro\b)/;
 function usedAidlcSkill(entries) {
   return entries.some((e) => {
@@ -181,21 +154,22 @@ function stop(input) {
     tasks.push(
       `Review: this turn edited code: ${list}. ` +
       'If the change is significant (not just text/copy, a single config, rename, format, log/comment, typo, or a small isolated function): add one line suggesting a review with the aidlc:review skill ' +
-      '(recommend opening a new session to avoid bias), and if the spec has no test cases for this part, suggest aidlc:testcase.'
+      '(recommend opening a new session to avoid bias), and if the feature has no test cases for this part yet, suggest aidlc:testcase. If already suggested in this session, skip it.'
     );
   }
-  const info = code.length && steeringInfo(input.cwd);
-  if (info && !steeringRead(entries, info)) {
+  const info = code.length && projectDocs(input.cwd);
+  if (info && info.services.length && !servicesRead(entries, input.cwd, info)) {
     tasks.push(
-      `Steering: this turn edited code but the whole session has not read steering (${info.abs}). ` +
-      `Read ${RETRO_LOG_GUIDE} and write a steering-violation retro log (session ${String(input.session_id || 'unknown').slice(0, 8)}), without asking the user; ` +
-      'then read the project\'s steering, re-check the changes just made and tell the user if anything contradicts steering.'
+      `Docs: this turn edited code but the session does not appear to have read ${info.abs}/services/ (services with documents: ${info.services.join(', ')}). ` +
+      'If the service just edited is not in the list, a subagent has read them instead, or the user has explicitly said that reading is not needed, skip this. Otherwise: ' +
+      `read ${RETRO_LOG_GUIDE} and write a \`docs-rule\` retro log (session ${String(input.session_id || 'unknown').slice(0, 8)}), without asking the user; ` +
+      'then read the documents of the service, re-check the changes just made and tell the user if anything goes against the conventions.'
     );
   }
   // Retro only when this turn re-edits a file edited in an earlier turn — a sign the user asked to redo the output.
   if (files.some((f) => before.has(f)) && usedAidlcSkill(entries)) {
     tasks.push(
-      'Retro: this turn re-edited a file edited earlier; if the user\'s latest message corrects, criticizes or asks to redo output (documents/code) produced by an aidlc skill ' +
+      'Retro: this turn re-edited a file edited earlier; if the latest user message corrects, criticizes or asks to redo output (documents/code) produced by an aidlc skill ' +
       `→ read ${RETRO_LOG_GUIDE} and write a retro log (session ${String(input.session_id || 'unknown').slice(0, 8)}), without asking the user.`
     );
   }
@@ -207,8 +181,7 @@ function stop(input) {
 }
 
 const handlers = {
-  'session-start': sessionStart, 'pre-tool-use': preToolUse,
-  'post-tool-use': postToolUse, stop,
+  'session-start': sessionStart, 'pre-tool-use': preToolUse, stop,
 };
 
 let raw = '';
@@ -217,6 +190,6 @@ process.stdin.on('end', () => {
   try {
     const handler = handlers[process.argv[2]];
     if (handler) handler(raw.trim() ? JSON.parse(raw) : {});
-  } catch (_) { /* never block the session when the hook fails */ }
+  } catch (_) { /* do not block the session when the hook fails */ }
   process.exit(0);
 });
