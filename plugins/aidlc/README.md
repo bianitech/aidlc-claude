@@ -111,7 +111,7 @@ Each feature is one spec directory. Shared business documents sit at the spec le
     └── details/
         ├── web/                         # one detail = one implementation set
         │   ├── requirements.md          #                            (aidlc:develop)
-        │   ├── design.md                # equivalent to TDD / Detailed Design
+        │   ├── design.md                # equivalent to Detailed Design (DD)
         │   ├── tasks.md
         │   ├── plan_{plan}.md           # quick flow: small feature
         │   ├── fixbug_{bug}.md          # quick flow: fix bug

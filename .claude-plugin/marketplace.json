@@ -7,6 +7,11 @@
       "name": "aidlc",
       "source": "./plugins/aidlc",
       "description": "AI Development Lifecycle for Claude Code"
+    },
+    {
+      "name": "aidlc-lite",
+      "source": "./plugins/aidlc-lite",
+      "description": "Lightweight AI Development Lifecycle for single-project repos in Claude Code"
     }
   ]
 }
