@@ -3,15 +3,15 @@
 ## Table of contents
 
 - [Introduction](#introduction)
-  - [The problem](#the-problem)
-  - [Choosing aidlc or aidlc-lite](#choosing-aidlc-or-aidlc-lite)
+  - [What problem this plugin solves](#what-problem-this-plugin-solves)
+  - [Choosing between aidlc and aidlc-lite](#choosing-between-aidlc-and-aidlc-lite)
   - [Skills](#skills)
-  - [Detailed documentation](#detailed-documentation)
+  - [Which doc to read next](#which-doc-to-read-next)
 - [1. Installation](#1-installation)
   - [1.1. Requirements](#11-requirements)
   - [1.2. Install the plugin](#12-install-the-plugin)
   - [1.3. Verify and update](#13-verify-and-update)
-  - [1.4. Try it without installing](#14-try-it-without-installing)
+  - [1.4. Try without installing](#14-try-without-installing)
 - [2. Quick start](#2-quick-start)
 - [3. Document structure](#3-document-structure)
 - [4. Project customization](#4-project-customization)
@@ -20,68 +20,70 @@
 
 ## Introduction
 
-The `aidlc` plugin helps Claude Code follow a documented process: foundation documents → specification → test cases → code → review.
+`aidlc` is a concrete **agentic coding** workflow for Claude Code. Instead of letting AI write code from ad-hoc prompts, your team works through a documented lifecycle: foundation docs, feature specs, test cases, code, and review.
 
-### The problem
+### What problem this plugin solves
 
-A system usually consists of several services owned by several teams. For example, a sales system has an API, an admin dashboard, a storefront and a mobile app. A feature such as placing an order touches several services at once, so each team can easily understand the requirements differently, and documents become scattered and fall behind the code. The plugin handles this as follows:
+Real systems usually span multiple services owned by different teams — for example, an e-commerce platform with a backend API, admin dashboard, storefront web app, and mobile app. A single feature like checkout touches several services at once. Without a shared process, each team interprets requirements differently, and documentation drifts away from what is actually running.
 
-- Each feature has **one** directory, with SRS, BD and test cases shared by all teams. Detail Design is split per service but still traces back to the same SRS.
-- Each service has its own technical documents (TDD, playbook). Claude reads them before editing code, so the code follows that service's conventions.
-- Documents always describe the **running** system. Each round of changes has its own record, and the documents are updated only after the code is done.
-- Content has IDs and is cross-referenced. A script detects broken references and requirements without test cases.
+`aidlc` addresses this with four principles:
 
-A project with only one service can still use the plugin: `docs/services/` then has just one directory.
+- **One shared source of truth for every team:** each feature has a single folder holding its SRS, BD, and test cases. Detail Design splits per service, while still linking back to that same SRS.
+- **Per-service technical conventions:** each service has its own TDD and playbook. Before editing code, Claude reads that service's docs so the code matches existing structure and conventions.
+- **Docs always match the live system:** new work goes into a separate change record. The main docs are updated only after the code is implemented and reviewed.
+- **Automated consistency checks:** requirements carry IDs that link across documents. Built-in scripts flag broken links and requirements that have no test cases.
 
-### Choosing `aidlc` or `aidlc-lite`
+For a single-service project, small team, or solo developer, simply skip the optional docs (such as SAD, BD, DD, Playbook, Test Plan) and keep the core ones; `docs/services/` will just have one subfolder.
 
-The AI-DLC process comes as two plugins, for two project sizes. Both write documents, wait for your approval, and only then code.
+### Choosing between `aidlc` and `aidlc-lite`
 
-- **`aidlc` (this plugin)** is the full version, for systems with several services and teams. Each feature goes from a customer-facing specification (SRS), to an overall design (BD), a detailed design per service, then code, test cases and review. The plugin also manages system-wide documents such as architecture, coding conventions and technical decisions.
-- **`aidlc-lite`** is the lightweight version, for a single project. You describe the project once in a few files called steering (domain, stack, code structure). After that each feature needs only three files: `requirements.md` (what to do), `design.md` (how to do it), `tasks.md` (the steps), then code, test cases and review. A bug or a small change needs only one file.
+Both `aidlc` and `aidlc-lite` are concrete **agentic coding** workflows built on the same loop: Claude drafts a document, stops for your approval, and only then writes code.
 
-Detailed comparison:
+- **`aidlc` (this plugin)** is the current version, suited for anything from multi-service, multi-team systems to single projects. For large projects or client-facing deliverables, use the full workflow (SRS, BD, per-service DD, architecture, technical decisions). For a single project, small team, or solo work, skip the optional docs to stay lightweight — and you can still scale up later on the same structure.
+- **[`aidlc-lite`](../aidlc-lite/README.md)** is the legacy version of `aidlc`, aimed at single projects, small teams, or solo developers, with the advantage of being **simpler to set up and use than `aidlc`**. You describe the project once in a few steering files (domain, stack, code structure), each feature uses three files (`requirements.md`, `design.md`, `tasks.md`), and bugs or small changes use a single file.
 
-| | `aidlc` | `aidlc-lite` |
+| Criterion | `aidlc` (current) | `aidlc-lite` (legacy) |
 | --- | --- | --- |
-| Best for | Systems with several services and teams; projects that must hand over documents to a customer | A single project, a small team or one person |
-| Foundation documents | SRD, SAD; TDD and playbook for each service | Steering: `product.md`, `tech.md`, `structure.md` |
-| Feature documents | SRS, BD, API contract, DB design, Detail Design per service | `requirements.md`, `design.md`, `tasks.md` |
-| Requirement changes, bug fixes | A separate change record; closing the change updates SRS, API, DB | One `cr_*.md` or `fixbug_*.md` file in the feature directory |
-| Testing | Test cases, cross-feature test suites, test plan | Test cases |
-| Technical decisions | SDD, RFC, ADR | None |
-| File export | Word (SRS, BD), Excel (test cases) | Excel (test cases) |
+| Best for | Any project size: full workflow for multi-service/multi-team systems, or skip optional docs for single projects, small teams, or solo work | Single projects, small teams, or solo developers who want the simplest setup and usage |
+| Foundation docs | SRD, per-service TDD (SAD and playbook optional) | Steering: `product.md`, `tech.md`, `structure.md` |
+| Feature docs | SRS required; BD, API contract, DB design, and per-service Detail Design optional | `requirements.md`, `design.md`, `tasks.md` |
+| Change requests and bug fixes | Separate change record; SRS, API, and DB docs are updated when closing the change | A single `cr_*.md` or `fixbug_*.md` file inside the feature folder |
+| Testing | Test cases (required); cross-feature test suites and test plan (optional) | Test cases |
+| Technical decisions | SDD, RFC, ADR (optional) | None |
+| File exports | Word (SRS, BD), Excel (test cases) | Excel (test cases) |
 | Number of skills | 7 | 4 |
-| Trade-off | More documents and more approvals | No SRS / BD, no per-service documentation |
+| Trade-off | More folders and concepts (change records, document statuses) | Legacy version; simpler to set up and use, but no SRS/BD and no per-service docs |
 
-- The customer needs SRS / BD, or a feature often touches two or more services: choose `aidlc`.
-- Otherwise, or if unsure: start with `aidlc-lite`.
+Quick guide:
 
-Enable only **one** of the two plugins per project: with both enabled, hooks run twice and the skills overlap. The two plugins use different `docs/` structures and do not convert between them, so choose at the start of the project. See the [aidlc-lite README](../aidlc-lite/README.md).
+- **Starting a new project:** pick `aidlc`. For a single project, small team, or solo work, just skip the optional docs.
+- **Single project where you want the simplest possible setup, or already using the old layout:** you can pick [`aidlc-lite`](../aidlc-lite/README.md).
 
-> Projects that use the structure of `aidlc` 0.x (`docs/specs`, `docs/steerings`): the plugin does not convert it automatically. `/aidlc:foundation` can read the old steering as input for writing the new foundation documents, but old specs must be rewritten when needed.
+Enable only **one** of the two plugins per project. Enabling both causes hooks to fire twice and skills to overlap. The two plugins also use different `docs/` layouts and do not auto-migrate between each other. To see how the legacy version works, read the [aidlc-lite README](../aidlc-lite/README.md).
+
+> Projects using the old `aidlc` 0.x layout (`docs/specs`, `docs/steerings`): the plugin does not auto-migrate to the new structure. You can run `/aidlc:foundation` to read old steering files as input for the new foundation docs; old spec files will need to be rewritten as you touch them.
 
 ### Skills
 
-| Skill | Command | Use when |
+| Skill | Command | When to use |
 | --- | --- | --- |
-| `foundation` | `/aidlc:foundation` | Create foundation documents: SRD, SAD, TDD, playbook, data migration, deployment, runbook |
-| `spec` | `/aidlc:spec` | Write the SRS, BD, API contract and DB design of a feature; export SRS / BD to DOCX |
-| `develop` | `/aidlc:develop` | Implement features, CRs, bug fixes, refactoring; write Detail Design; close the change |
-| `testcase` | `/aidlc:testcase` | Write test cases and the test plan for testers; export to Excel |
-| `review` | `/aidlc:review` | Review code and check it against the SRS, API contract and DB design |
-| `decision` | `/aidlc:decision` | Compare options (SDD), collect feedback from teams (RFC), record decisions (ADR) |
-| `retro` | `/aidlc:retro` | Turn lessons from your corrections of the output into project perspectives |
+| `foundation` | `/aidlc:foundation` | Create and update foundation docs: SRD, SAD, TDD, playbook, data migration, deployment, runbook |
+| `spec` | `/aidlc:spec` | Write SRS, BD, API contracts, and DB design for uncoded features; export SRS/BD to Word |
+| `develop` | `/aidlc:develop` | Implement features, handle CRs, fix bugs, refactor; write Detail Design; close changes |
+| `testcase` | `/aidlc:testcase` | Write manual test cases and test plans for testers; export to Excel |
+| `review` | `/aidlc:review` | Review code against SRS, API contracts, and DB design |
+| `decision` | `/aidlc:decision` | Compare options (SDD), collect team feedback (RFC), record technical decisions (ADR) |
+| `retro` | `/aidlc:retro` | Turn lessons from your corrections of AI output into project perspectives |
 
-You do not have to type commands: speak naturally ("write the SRS for the login screen", "review the code I just changed") and Claude picks the skill. Type the command when Claude picks the wrong one.
+You do not have to type the slash command every time. Speak naturally (for example, "write an SRS for the login screen" or "review the code I just changed") and Claude picks the right skill. Use the explicit command if Claude chooses the wrong one.
 
-### Detailed documentation
+### Which doc to read next
 
-| Document | Read when |
+| Document | Why read it |
 | --- | --- |
-| [AI-DLC process](../../docs/en/aidlc/process.md) | You need to know the roles, the 4 phases, the approval gates and how to handle requirement changes |
-| [Document types](../../docs/en/aidlc/documents.md) | You need to know what SRD, SAD, SRS, BD, DD, ADR... are, who writes them, what they contain and where they live |
-| [Skill usage guide](../../docs/en/aidlc/usage.md) | You need sample commands and how to work with each skill |
+| [AI-DLC Process](../../docs/en/aidlc/process.md) | Learn how roles divide work, how AI output gets approved, and how to handle mid-flight requirement changes |
+| [Document Types](../../docs/en/aidlc/documents.md) | Decide which documents your project actually needs, and know where each piece of information belongs so you avoid duplicates |
+| [Skill Usage Guide](../../docs/en/aidlc/usage.md) | See how to invoke each skill day to day, with example prompts and practical guardrails |
 
 ---
 
@@ -90,17 +92,17 @@ You do not have to type commands: speak naturally ("write the SRS for the login 
 ### 1.1. Requirements
 
 - Claude Code or the Claude VS Code extension.
-- Node.js: runs the plugin hooks.
-- Python 3: runs the document check scripts. Install extra packages only when you need the following:
-  - Export SRS / BD to DOCX: `pip install python-docx`
+- Node.js to run the plugin hooks.
+- Python 3 to run document validation scripts. Install extra packages only when you use these features:
+  - Export SRS/BD to Word (DOCX): `pip install python-docx`
   - Export test cases to Excel: `pip install openpyxl`
-  - Annotate HTML wireframes: `pip install beautifulsoup4`
+  - Mark UI components on HTML wireframes: `pip install beautifulsoup4`
 
 ### 1.2. Install the plugin
 
-The marketplace is named `biani-aidlc` and lives in the repo `https://github.com/bianitech/aidlc-claude.git`. The steps below install at project scope so the whole team shares the plugin. Choose one of the two options.
+The marketplace is named `biani-aidlc` at `https://github.com/bianitech/aidlc-claude.git`. The instructions below install at `project` scope so the whole team shares the setup. Choose one of the two methods:
 
-**Option 1: command line.** Run in the project root:
+**Option 1: command line.** Run from the project root:
 
 ```bash
 claude plugin marketplace add https://github.com/bianitech/aidlc-claude.git --scope project
@@ -109,27 +111,27 @@ claude plugin install aidlc@biani-aidlc --scope project
 
 **Option 2: VS Code extension UI.**
 
-1. Open the project, open Claude, type `/plugins`.
-2. **Marketplaces** tab: add `https://github.com/bianitech/aidlc-claude.git`.
-3. **Plugins** tab: select `aidlc`, click **Install**, choose the **project** scope.
+1. Open your project, open Claude, and type `/plugins`.
+2. In the **Marketplaces** tab, add `https://github.com/bianitech/aidlc-claude.git`.
+3. In the **Plugins** tab, select `aidlc`, click **Install**, and choose **project** scope.
 
-The configuration is written to the project's `.claude/settings.json`; commit this file so the whole team shares it. To use the plugin only for yourself, replace `--scope project` with `--scope local`.
+This writes the config to `.claude/settings.json` — commit that file so your teammates get the plugin automatically. To install only for yourself, replace `--scope project` with `--scope local`.
 
 ### 1.3. Verify and update
 
-- If a Claude session is open, type `/reload-plugins` to load the plugin.
-- The installation succeeded when `/aidlc:` shows 7 commands and `/hooks` shows the plugin hooks.
-- When a new version is released: run `claude plugin marketplace update biani-aidlc`, then `/reload-plugins`.
+- If you already have an open Claude session, run `/reload-plugins` to load the plugin.
+- To verify installation: typing `/aidlc:` should list 7 commands, and `/hooks` should show the plugin's hooks.
+- To update when a new version is released: run `claude plugin marketplace update biani-aidlc`, then `/reload-plugins`.
 
-The skills read instructions stored in the plugin directory, so Claude Code asks for read permission. To avoid the prompts, add this to the project's `.claude/settings.json` (required when running `claude -p`, because that mode cannot ask):
+Skills read instruction files stored inside the plugin cache directory, so Claude Code will prompt for read permission. To avoid repeated prompts (and required when running non-interactively with `claude -p`), add this to your project's `.claude/settings.json`:
 
 ```json
 { "permissions": { "allow": ["Read(~/.claude/plugins/cache/biani-aidlc/**)"] } }
 ```
 
-### 1.4. Try it without installing
+### 1.4. Try without installing
 
-For one session, from a clone of the `ai-skills` repo. `--plugin-dir` takes the plugin root directory, not a git URL:
+To test the plugin for a single session from a local clone of `ai-skills`, pass the plugin directory path to `--plugin-dir` (it takes a local folder path, not a git URL):
 
 ```bash
 # Vietnamese version
@@ -143,140 +145,143 @@ claude --plugin-dir <ai-skills>/dict/claude/plugins/aidlc
 
 ## 2. Quick start
 
-**Step 1. Put the customer's requirements** (HLR, BRD), if any, in `docs/system/brd/`.
+**Step 1. Place client requirements** (HLR, BRD), if you have them, in `docs/system/brd/`.
 
-**Step 2. Create the foundation documents**, once per project:
+**Step 2. Create foundation docs** (once per project):
 
 ```text
 /aidlc:foundation initialize docs for this project
 ```
 
-Claude proposes a list of documents, writes them one by one and waits for your approval. A project that already has code should have at least a TDD for each service. You can still build features without foundation documents: Claude follows the conventions already in the code.
+Claude proposes a list of foundation docs, drafts each one, and stops for your approval. For an existing codebase, create at least a TDD for each service. If you have not created foundation docs yet, you can still build features — Claude will follow the conventions already in the code.
 
-**Step 3. Build a feature:**
+**Step 3. Build a feature through the workflow:**
 
 ```text
-/aidlc:spec write the SRS for request approval, wireframes are in docs/interfaces/ui/
-/aidlc:spec write the BD for leave-approval
+/aidlc:spec write SRS for leave approval, wireframe is in docs/interfaces/ui/
+/aidlc:spec write BD for leave-approval
 /aidlc:testcase write test cases for leave-approval
 /aidlc:develop implement leave-approval
 /aidlc:review review this change
-/aidlc:develop close the change
+/aidlc:develop close change
 ```
 
-Claude stops for your approval after each document and before coding. Run the review in a new session, and close the change before merging.
+Claude stops for your approval after each document and before editing code. Run review in a fresh session, and close the change before merging your PR.
 
-**For a bug fix or a requirement change**, just say it:
+**For bug fixes or change requests**, just state them directly:
 
 ```text
-fix bug: approving a request twice deducts leave twice
+fix bug: approving a leave request twice deducts leave balance twice
 ```
 
-Details for each skill: [Skill usage guide](../../docs/en/aidlc/usage.md).
+To see how to call each skill in different situations and avoid missing steps, read the [Skill Usage Guide](../../docs/en/aidlc/usage.md).
 
 ---
 
 ## 3. Document structure
 
-The name in parentheses is the skill that creates the document. `[read-only]` marks documents provided by people; the plugin does not edit them. Contents of each type: [Document types](../../docs/en/aidlc/documents.md).
+Names in parentheses show which skill creates each file. `[read-only]` marks human-provided inputs that the plugin reads but never edits.
 
 ```text
 project-root/
 ├── docs/
-│   ├── README.md                       # entry point: service list, document map       (foundation)
-│   ├── CHANGELOG.md                    # log of document changes
-│   ├── system/                         # system-wide
-│   │   ├── brd/                        # [read-only] HLR, BRD from the customer
-│   │   ├── srd/                        # requirements: function list, permissions, NFR (foundation)
-│   │   ├── sad/                        # architecture                                  (foundation)
-│   │   ├── data-migration/             # moving data from the old system               (foundation)
-│   │   └── common-spec/                # screenflow, messages, error codes, validation (spec)
-│   ├── interfaces/                     # contact points between the parts
+│   ├── README.md                       # overview: service list, document index          (foundation)
+│   ├── CHANGELOG.md                    # document change log
+│   ├── system/                         # system-wide documents
+│   │   ├── brd/                        # [read-only] client HLR, BRD
+│   │   ├── srd/                        # system requirements: functions, permissions, NFR (foundation)
+│   │   ├── sad/                        # system architecture                             (foundation)
+│   │   ├── data-migration/             # data migration plan from legacy system          (foundation)
+│   │   └── common-spec/                # shared specs: screens, messages, errors         (spec)
+│   ├── interfaces/                     # boundaries between components
 │   │   ├── ui/                         # [read-only] mockups, prototypes
-│   │   ├── contracts/api/{service}/    # index.md, one file per API                    (spec)
-│   │   └── databases/{database}/       # erd.md, tables/                               (spec)
-│   ├── services/{service}/             # one deployment unit: backend, web, mobile
-│   │   ├── README.md                   # when to read which file                       (foundation)
-│   │   ├── tdd/                        # stack, code structure, coding conventions     (foundation)
-│   │   ├── playbook/                   # commands, sample code, Definition of Done     (foundation)
-│   │   └── runbook.md                  # operations for this service                   (foundation)
-│   ├── features/{feature}/             # one feature, shared by all teams
-│   │   ├── brief.md                    # [read-only] dev's understanding of the requirements, optional
-│   │   ├── srs.md                      # behavior as seen by the user                  (spec)
-│   │   ├── bd.md                       # overall solution                              (spec)
-│   │   ├── assets/                     # wireframes of the SRS                         (spec)
-│   │   ├── dd/{service}.md             # detailed design per service                   (develop)
-│   │   └── testcases/                  # test cases, exported Excel files              (testcase)
-│   ├── testing/                        # test-plan.md, suites/                         (testcase)
-│   ├── operations/                     # deployment.md, runbook.md                     (foundation)
-│   ├── decisions/                      # README.md, sdd/, rfc/, adr/                   (decision)
+│   │   ├── contracts/api/{service}/    # index.md, one file per API                      (spec)
+│   │   └── databases/{database}/       # erd.md, tables/                                 (spec)
+│   ├── services/{service}/             # one deployable unit: backend, web, mobile
+│   │   ├── README.md                   # when to read which file                         (foundation)
+│   │   ├── tdd/                        # tech stack, code structure, coding conventions  (foundation)
+│   │   ├── playbook/                   # commands, code patterns, Definition of Done     (foundation)
+│   │   └── runbook.md                  # service-specific operations guide               (foundation)
+│   ├── features/{feature}/             # one feature, shared across all teams
+│   │   ├── brief.md                    # [read-only] optional quick notes from dev
+│   │   ├── srs.md                      # user-facing behavior spec                       (spec)
+│   │   ├── bd.md                       # high-level solution design                      (spec)
+│   │   ├── assets/                     # wireframe images used in SRS                    (spec)
+│   │   ├── dd/{service}.md             # per-service detail design                       (develop)
+│   │   └── testcases/                  # test cases and exported Excel files             (testcase)
+│   ├── testing/                        # test-plan.md, suites/                           (testcase)
+│   ├── operations/                     # deployment.md, runbook.md                       (foundation)
+│   ├── decisions/                      # README.md, sdd/, rfc/, adr/                     (decision)
 │   └── changes/
-│       ├── active/{change}/            # scope.md, tasks.md, qa.md                     (develop)
-│       │   └── reviews/                # review reports                                (review)
-│       └── archive/                    # closed changes
-└── .aidlc/                             # project customization, section 4
+│       ├── active/{change}/            # scope.md, tasks.md, qa.md                       (develop)
+│       │   └── reviews/                # review reports                                  (review)
+│       └── archive/                    # closed change records
+└── .aidlc/                             # AI-specific config and customization, see section 4
     ├── config.yml
     ├── perspectives/{type}.md
     ├── templates/
-    └── retro/                          # retro logs, feedback                          (retro)
+    └── retro/                          # retro logs, plugin feedback                     (retro)
 ```
 
-- Only files with real content are created; not every directory is needed.
-- Document status: `draft` → `approved` → `implemented`. See [Process, section 6](../../docs/en/aidlc/process.md#6-traceability-and-change-management) for the meanings.
-- Full conventions for frontmatter and IDs: [docs-conventions.md](shared/docs-conventions.md).
+- **You do not need every folder above.** In the standard workflow, **required** docs are: `docs/README.md`, `srd/` (or at least per-service `tdd/` for existing codebases), `srs.md`, `testcases/`, `changes/active/{change}/scope.md`, and a review report before merging. Everything else (`brd/`, `sad/`, `playbook/`, `common-spec/`, `brief.md`, `bd.md`, `dd/`, `testing/`, `operations/`, `decisions/`, etc.) is **optional** — create it only when the project or feature needs it.
+- To see where each piece of information belongs and the exact conditions for creating each document type, check [Document Types](../../docs/en/aidlc/documents.md).
+- Documents move through `draft` → `approved` → `implemented`. To see when a doc can be used as input and how updates work when requirements change, read [AI-DLC Process, section 6](../../docs/en/aidlc/process.md#6-source-links-and-change-management).
+- If you edit frontmatter or assign IDs by hand and need them to pass validation scripts, check [docs-conventions.md](shared/docs-conventions.md).
 
 ---
 
 ## 4. Project customization
 
-Every file in `.aidlc/` is optional. Without them the plugin uses the defaults.
+Every file inside `.aidlc/` is optional. If omitted, the plugin uses sensible defaults.
 
-**Configuration** is in `.aidlc/config.yml`; declare only the keys you want to change:
+**General config** lives in `.aidlc/config.yml` — declare only the keys you want to override:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `docs_dir` | `docs` | Root directory of the documents |
-| `review_impact_analysis` | `false` | `true`: every review analyzes the impact scope |
+| `docs_dir` | `docs` | Root folder for project documents |
+| `review_impact_analysis` | `false` | Set to `true` to include impact analysis in every review |
 
-A **perspective** is the team's notes on how to write one type of document, stored in `.aidlc/perspectives/{type}.md`, where `{type}` is the `type` value in the frontmatter (`srs`, `bd`, `testcase`...) or `review`. Example `.aidlc/perspectives/review.md`:
+**Perspectives** capture team-specific rules or things to watch out for when producing a given document type. Place them at `.aidlc/perspectives/{type}.md`, where `{type}` matches the frontmatter `type` (`srs`, `bd`, `testcase`, ...) or `review`. Example `.aidlc/perspectives/review.md`:
 
 ```markdown
-- Prioritize checking authorization on every API that changes data.
-- Logs must not contain users' phone numbers or emails.
+- Always verify authorization checks on every API that mutates data.
+- Never log user phone numbers or email addresses.
 ```
 
-A perspective is not a source of business requirements. Coding conventions belong in the service's TDD and playbook, not here.
+Note: perspectives are not for business requirements (put those in SRS/SRD) and not for coding conventions (put those in each service's TDD and playbook).
 
-**Custom templates:** put files in `.aidlc/templates/` with the same path as in the skill's `templates/` directory, e.g. `.aidlc/templates/features/_feature/srs.md` or `.aidlc/templates/testcase.xlsx`.
+**Custom templates:** to override a document template or Excel export template, place your file in `.aidlc/templates/` at the same relative path as in the skill's `templates/` folder — for example `.aidlc/templates/features/_feature/srs.md` or `.aidlc/templates/testcase.xlsx`.
 
-**Retro:** when you correct or criticize a skill's output, Claude writes a log to `.aidlc/retro/` by itself. Logs do not change perspectives by themselves; run `/aidlc:retro` to review and apply them.
+**Retro:** whenever you edit or push back on a skill's output, Claude logs it in `.aidlc/retro/`. Logs do not change perspectives automatically; run `/aidlc:retro` periodically to review them and promote useful lessons into perspectives.
 
 ---
 
 ## 5. Automatic behavior (hooks)
 
+The plugin ships with hooks that enforce the workflow automatically so you do not have to remember every step:
+
 | When | What the plugin does |
 | --- | --- |
-| A session starts | Loads the skill selection rules; if the project has a `docs/README.md` created by the plugin, loads that file too |
-| Claude is about to edit code and the session has not read anything in `docs/services/` yet | Blocks once per session and reminds Claude to read the service's documents |
-| A turn that edited code ends | Suggests a review and test cases if the change is significant, once per session |
-| A turn that edited code ends and the session has not read `docs/services/` | Writes a retro log, reads the documents, then re-checks the change |
-| A turn that re-edited a file from an earlier turn ends, in a session that used an aidlc skill | If you just corrected a skill's output, writes a retro log |
+| Session start | Loads skill selection rules; if the project has a plugin-generated `docs/README.md`, loads that document index too |
+| Before Claude edits code without having read `docs/services/` | Blocks once per session to remind Claude to read the service's TDD/playbook first |
+| End of a turn that edited code | Suggests running review and updating test cases if the change is substantial (at most once per session) |
+| End of a turn that edited code when `docs/services/` was still not read | Writes a retro log, then reads the service docs and re-checks the edits |
+| End of a turn where Claude re-edited a file created/edited by a skill in an earlier turn | If you asked to fix the skill's output, writes a retro log so the lesson is captured |
 
-The two rows about `docs/services/` apply only when that directory already has documents. The end-of-turn hook costs one short extra turn. To turn everything off, disable the plugin with `/plugin`.
+The two `docs/services/` hooks only activate once that directory contains docs. End-of-turn hooks can add a few seconds of processing. To turn off all hooks, disable the plugin with `/plugin`.
 
 ---
 
 ## 6. FAQ
 
-**Claude does not call the right skill?** Type the command directly, e.g. `/aidlc:spec`.
+**Claude picked the wrong skill?** Invoke the command directly, e.g. `/aidlc:spec`.
 
-**No `/aidlc:` commands?** Check that the plugin is installed (section 1.2) and type `/reload-plugins`.
+**`/aidlc:` commands do not appear?** Double-check installation in section 1.2, then run `/reload-plugins`.
 
-**Do I have to write every document?** No. If an earlier document is missing, Claude tells you once and asks whether you want to write it first or continue.
+**Do I have to create every document type?** No. If a prerequisite document is missing, Claude mentions it once and asks whether you want to create it first or proceed anyway.
 
-**Want to stop at the draft, without coding?** Claude always stops for approval. Just do not confirm the next step.
+**Want Claude to stop at a draft without touching code?** Claude always pauses for your approval after each doc and before coding. Simply do not approve the next step.
 
-**Documents conflict with CLAUDE.md?** CLAUDE.md and the project rules win; the non-conflicting parts still apply.
+**Plugin docs conflict with `CLAUDE.md`?** `CLAUDE.md` and project rules always win; non-conflicting parts of the docs still apply.
 
-**Want to check the documents manually?** `python <plugin directory>/shared/scripts/aidlc_docs.py check docs`
+**Want to run the document validation script manually?** Run: `python <plugin-dir>/shared/scripts/aidlc_docs.py check docs`
