@@ -1,6 +1,6 @@
 {
   "name": "aidlc-lite",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Lightweight AI Development Lifecycle for single-project repos: spec-dev (steering → requirements → design → tasks → code, quick flow), test case generation, review and retro (auto-updates perspectives from output mistakes).",
   "author": {
     "name": "TuyenNV",

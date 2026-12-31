@@ -1,6 +1,6 @@
 # Skill Usage Guide
 
-[← README](../../../plugins/aidlc-lite/README.md) | [Document Types](documents.md)
+[← README](../../README.md) | [Document Types](documents.md)
 
 ## Table of contents
 
@@ -60,7 +60,7 @@ small CR: add a copy article link button
 
 Claude drafts a single file (`fixbug_{bug}.md`, `cr_{cr}.md`, or `plan_{plan}.md`) inside the spec folder and waits for approval before editing code. If the actual scope turns out larger than expected, Claude suggests switching to the full flow in section 3.
 
-For trivial edits (copy tweak or single config line; at most 2 files, ~20 lines, no DB, API, or business flow changes), Claude edits directly without creating a file. To see the exact criteria for direct edits, read [light-change.md](../../../plugins/aidlc-lite/shared/light-change.md).
+For trivial edits (copy tweak or single config line; at most 2 files, ~20 lines, no DB, API, or business flow changes), Claude edits directly without creating a file. To see the exact criteria for direct edits, read [light-change.md](../../shared/light-change.md).
 
 ## 5. Test cases
 

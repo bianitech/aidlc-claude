@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng skill
 
-[← README](../README.vi.md) | [Các loại tài liệu](documents.md)
+[← README](README.vi.md) | [Các loại tài liệu](documents.md)
 
 ## Mục lục
 
@@ -60,7 +60,7 @@ CR nhỏ: thêm nút sao chép link bài viết
 
 Claude sẽ soạn một file duy nhất (`fixbug_{bug}.md`, `cr_{cr}.md` hoặc `plan_{plan}.md`) trong thư mục spec, dừng chờ bạn duyệt rồi mới sửa code. Nếu khi đọc code thấy phạm vi lớn hơn dự kiến, Claude sẽ đề xuất chuyển sang luồng đầy đủ ở mục 3.
 
-Riêng các sửa đổi cực nhỏ (như đổi câu chữ hoặc chỉnh một dòng config, tối đa 2 file, khoảng 20 dòng, không chạm DB, API hay luồng nghiệp vụ), Claude sẽ sửa thẳng mà không tạo file. Nếu cần kiểm tra chính xác điều kiện nào được sửa thẳng, xem [light-change.md](../../../plugins/aidlc-lite/shared/light-change.md).
+Riêng các sửa đổi cực nhỏ (như đổi câu chữ hoặc chỉnh một dòng config, tối đa 2 file, khoảng 20 dòng, không chạm DB, API hay luồng nghiệp vụ), Claude sẽ sửa thẳng mà không tạo file. Nếu cần kiểm tra chính xác điều kiện nào được sửa thẳng, xem [light-change.md](../../shared/light-change.md).
 
 ## 5. Test case
 

@@ -1,6 +1,6 @@
 # Quy trình AI-DLC
 
-[← README](../README.vi.md) | [Các loại tài liệu](documents.md) | [Hướng dẫn sử dụng skill](usage.md)
+[← README](README.vi.md) | [Các loại tài liệu](documents.md) | [Hướng dẫn sử dụng skill](usage.md)
 
 ## Mục lục
 

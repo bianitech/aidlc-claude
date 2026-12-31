@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng skill
 
-[← README](../README.vi.md) | [Các loại tài liệu](documents.md) | [Quy trình](process.md)
+[← README](README.vi.md) | [Các loại tài liệu](documents.md) | [Quy trình](process.md)
 
 ## Mục lục
 

@@ -1,5 +1,7 @@
 # aidlc-lite — Lightweight AI Development Lifecycle (legacy) for Claude Code
 
+English | [Tiếng Việt](docs/vi/README.vi.md)
+
 ## Table of contents
 
 - [Introduction](#introduction)
@@ -64,8 +66,8 @@ You do not have to type the slash command every time. Speak naturally (for examp
 
 | Document | Why read it |
 | --- | --- |
-| [Document Types](../../docs/en/aidlc-lite/documents.md) | Understand what each file is for, which ones are required vs optional, and where to put information |
-| [Skill Usage Guide](../../docs/en/aidlc-lite/usage.md) | See how to call each skill day to day, with example prompts and how to customize via perspectives and retro |
+| [Document Types](docs/en/documents.md) | Understand what each file is for, which ones are required vs optional, and where to put information |
+| [Skill Usage Guide](docs/en/usage.md) | See how to call each skill day to day, with example prompts and how to customize via perspectives and retro |
 
 ---
 
@@ -141,7 +143,7 @@ Claude stops for your approval after each document and before editing code. Run 
 fix bug: saving an article fails when the title contains an emoji
 ```
 
-To see how to call each skill in different situations and customize the workflow, read the [Skill Usage Guide](../../docs/en/aidlc-lite/usage.md).
+To see how to call each skill in different situations and customize the workflow, read the [Skill Usage Guide](docs/en/usage.md).
 
 ---
 
@@ -154,8 +156,8 @@ To see how to call each skill in different situations and customize the workflow
 | `specs_dir` | `docs/specs` | Folder holding all feature specs |
 | `steering_dir` | `docs/steering` | Folder holding project steering docs |
 | `template_dir` | `docs/templates` | Custom project templates: `testcase.xlsx` (Excel export), `testcase.md` (test case structure) |
-| `perspective_dir` | `docs/perspectives` | Team notes on how to write each doc type — see [Perspective](../../docs/en/aidlc-lite/usage.md#7-perspective) |
-| `retro_dir` | `docs/retro` | Retro logs and plugin feedback — see [Retro](../../docs/en/aidlc-lite/usage.md#8-retro) |
+| `perspective_dir` | `docs/perspectives` | Team notes on how to write each doc type — see [Perspective](docs/en/usage.md#7-perspective) |
+| `retro_dir` | `docs/retro` | Retro logs and plugin feedback — see [Retro](docs/en/usage.md#8-retro) |
 | `review_impact_analysis` | `false` | Set to `true` to include an impact analysis table in every review report |
 
 ---
@@ -190,7 +192,7 @@ project-root/
 
 - **Required** in the standard workflow: the 3 steering files (`product.md`, `tech.md`, `structure.md`); for each new feature, the 3-file set `requirements.md`, `design.md`, `tasks.md` (or a single `plan_`, `fixbug_`, or `cr_` file for smaller work).
 - **Optional:** `aidlc.config.yml`, `details/`, `testcases/`, `reviews/`, `perspectives/`, `templates/`, and `retro/` — create only when needed.
-- To see what each file is for and where specific details belong, check [Document Types](../../docs/en/aidlc-lite/documents.md).
+- To see what each file is for and where specific details belong, check [Document Types](docs/en/documents.md).
 
 ---
 
@@ -206,7 +208,7 @@ The plugin ships with hooks that enforce the workflow automatically so you do no
 | Right after Claude creates a spec's `tasks.md` | Asks once whether you want to generate test cases right away |
 | End of a turn that edited code | Suggests running review and updating test cases if the change is substantial |
 | End of a turn that edited code when steering was still not read | Writes a retro log, reads steering, and re-checks the edits |
-| End of a turn where Claude edited a file in a session using an `aidlc-lite` skill | If you asked to fix the skill's output, writes a [retro log](../../docs/en/aidlc-lite/usage.md#8-retro) so the lesson is captured |
+| End of a turn where Claude edited a file in a session using an `aidlc-lite` skill | If you asked to fix the skill's output, writes a [retro log](docs/en/usage.md#8-retro) so the lesson is captured |
 
 Each suggestion is asked at most once; if you decline, Claude will not repeat it. End-of-turn hooks can add a few seconds of processing. To turn off all hooks, disable the plugin with `/plugin`.
 

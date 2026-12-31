@@ -13,7 +13,7 @@
   - [1.1. Yêu cầu](#11-yêu-cầu)
   - [1.2. Cài plugin](#12-cài-plugin)
   - [1.3. Kiểm tra và cập nhật](#13-kiểm-tra-và-cập-nhật)
-  - [1.4. Cài rule khuyến nghị](#14-cài-rule-khuyến-nghị)
+  - [1.4. Chạy thử không cần cài](#14-chạy-thử-không-cần-cài)
 - [2. Bắt đầu nhanh](#2-bắt-đầu-nhanh)
 - [3. Cấu trúc tài liệu](#3-cấu-trúc-tài-liệu)
 - [4. Điều chỉnh theo dự án](#4-điều-chỉnh-theo-dự-án)
@@ -41,8 +41,8 @@ Với dự án đơn, team nhỏ hoặc làm một mình, bạn chỉ cần bỏ
 
 Cả `aidlc` và `aidlc-lite` đều là quy trình triển khai cụ thể của **agentic coding**, cùng theo nguyên tắc: Claude soạn tài liệu, dừng chờ bạn duyệt, rồi mới viết code.
 
-- **`aidlc`** là phiên bản hiện tại, dùng được cho cả hệ thống nhiều service/nhiều team lẫn dự án đơn. Với dự án lớn hoặc cần bàn giao tài liệu cho khách hàng, bạn dùng đủ quy trình (SRS, BD, DD theo service, kiến trúc, quyết định kỹ thuật). Với dự án đơn, team nhỏ hoặc làm một mình, chỉ cần không tạo các tài liệu tùy chọn là vẫn gọn nhẹ — mà sau này dự án phình to vẫn mở rộng tiếp được trên cùng cấu trúc.
-- **[`aidlc-lite`](../../plugins/aidlc-lite/README.md)** là phiên bản cũ (legacy) của `aidlc`, hướng tới dự án đơn, team nhỏ hoặc làm một mình, với ưu điểm là **triển khai và sử dụng đơn giản hơn `aidlc`**. Bạn chỉ cần mô tả dự án trong vài file steering (nghiệp vụ, công nghệ, cấu trúc code), mỗi tính năng gồm 3 file (`requirements.md`, `design.md`, `tasks.md`), bug hoặc thay đổi nhỏ dùng một file riêng.
+- **`aidlc` (plugin này)** là phiên bản hiện tại, dùng được cho cả hệ thống nhiều service/nhiều team lẫn dự án đơn. Với dự án lớn hoặc cần bàn giao tài liệu cho khách hàng, bạn dùng đủ quy trình (SRS, BD, DD theo service, kiến trúc, quyết định kỹ thuật). Với dự án đơn, team nhỏ hoặc làm một mình, chỉ cần không tạo các tài liệu tùy chọn là vẫn gọn nhẹ — mà sau này dự án phình to vẫn mở rộng tiếp được trên cùng cấu trúc.
+- **[`aidlc-lite`](../../../aidlc-lite/docs/vi/README.vi.md)** là phiên bản cũ (legacy) của `aidlc`, hướng tới dự án đơn, team nhỏ hoặc làm một mình, với ưu điểm là **triển khai và sử dụng đơn giản hơn `aidlc`**. Bạn chỉ cần mô tả dự án trong vài file steering (nghiệp vụ, công nghệ, cấu trúc code), mỗi tính năng gồm 3 file (`requirements.md`, `design.md`, `tasks.md`), bug hoặc thay đổi nhỏ dùng một file riêng.
 
 | Tiêu chí | `aidlc` (hiện tại) | `aidlc-lite` (legacy) |
 | --- | --- | --- |
@@ -59,9 +59,9 @@ Cả `aidlc` và `aidlc-lite` đều là quy trình triển khai cụ thể củ
 Cách chọn nhanh:
 
 - **Bắt đầu dự án mới:** chọn `aidlc`. Nếu là dự án đơn, team nhỏ hoặc làm một mình, chỉ cần bỏ qua các tài liệu tùy chọn.
-- **Dự án đơn muốn triển khai và sử dụng thật đơn giản, hoặc đã quen cấu trúc cũ:** có thể chọn [`aidlc-lite`](../../plugins/aidlc-lite/README.md).
+- **Dự án đơn muốn triển khai và sử dụng thật đơn giản, hoặc đã quen cấu trúc cũ:** có thể chọn `aidlc-lite`.
 
-Mỗi dự án chỉ nên bật **một** trong hai plugin. Nếu bật cả hai, hook sẽ chạy trùng và các skill bị chồng chéo. Hai plugin cũng dùng cấu trúc `docs/` khác nhau và không tự chuyển đổi qua lại. Về `aidlc-lite`, xem [README](../../plugins/aidlc-lite/README.md) (tiếng Anh), [Các loại tài liệu](aidlc-lite/documents.md) và [Hướng dẫn sử dụng skill](aidlc-lite/usage.md).
+Mỗi dự án chỉ nên bật **một** trong hai plugin. Nếu bật cả hai, hook sẽ chạy trùng và các skill bị chồng chéo. Hai plugin cũng dùng cấu trúc `docs/` khác nhau và không tự chuyển đổi qua lại. Nếu cần xem chi tiết bản legacy này, đọc [README của aidlc-lite](../../../aidlc-lite/docs/vi/README.vi.md).
 
 > Dự án đang dùng cấu trúc của bản `aidlc` 0.x (`docs/specs`, `docs/steerings`): plugin không tự chuyển đổi sang cấu trúc mới. Bạn có thể dùng `/aidlc:foundation` để đọc steering cũ làm đầu vào khi tạo tài liệu nền mới; còn các file spec cũ sẽ cần viết lại khi đụng tới.
 
@@ -83,15 +83,13 @@ Bạn không bắt buộc phải gõ đúng tên lệnh. Cứ nói tự nhiên n
 
 | Tài liệu | Đọc để làm gì |
 | --- | --- |
-| [Quy trình AI-DLC](aidlc/process.md) | Hiểu cách phân công giữa các vai trò trong team, cách duyệt output của AI và cách xử lý khi yêu cầu thay đổi giữa chừng |
-| [Các loại tài liệu](aidlc/documents.md) | Quyết định dự án cần tạo những tài liệu nào, và biết chính xác thông tin nào nên đặt vào file nào để tránh viết trùng |
-| [Hướng dẫn sử dụng skill](aidlc/usage.md) | Nắm cách gọi từng skill trong công việc hằng ngày, xem câu lệnh mẫu và các lưu ý để tránh làm sai bước |
+| [Quy trình AI-DLC](process.md) | Hiểu cách phân công giữa các vai trò trong team, cách duyệt output của AI và cách xử lý khi yêu cầu thay đổi giữa chừng |
+| [Các loại tài liệu](documents.md) | Quyết định dự án cần tạo những tài liệu nào, và biết chính xác thông tin nào nên đặt vào file nào để tránh viết trùng |
+| [Hướng dẫn sử dụng skill](usage.md) | Nắm cách gọi từng skill trong công việc hằng ngày, xem câu lệnh mẫu và các lưu ý để tránh làm sai bước |
 
 ---
 
 ## 1. Cài đặt
-
-Thực hiện lần lượt: kiểm tra yêu cầu (1.1) → cài plugin (1.2) → kiểm tra (1.3). Mục 1.4 là bước tùy chọn nhưng nên làm.
 
 ### 1.1. Yêu cầu
 
@@ -104,42 +102,28 @@ Thực hiện lần lượt: kiểm tra yêu cầu (1.1) → cài plugin (1.2) �
 
 ### 1.2. Cài plugin
 
-Repo này đã được setup như một Claude marketplace. Hướng dẫn dưới đây cài plugin ở scope user, dùng được ở mọi dự án trên máy. Bạn có thể chọn scope khác khi cài. Mỗi thành viên tự cài trên máy mình. Chọn **một** trong ba cách sau:
+Marketplace có tên `biani-aidlc`, đặt tại repo `https://github.com/bianitech/aidlc-claude.git`. Hướng dẫn bên dưới cài ở mức `project` để cả team dùng chung cấu hình. Bạn có thể chọn một trong hai cách:
 
-#### Cách 1: Command line
-
-Chạy hai lệnh sau ở thư mục bất kỳ:
+**Cách 1: dùng dòng lệnh.** Chạy lệnh sau tại thư mục gốc của dự án:
 
 ```bash
-claude plugin marketplace add https://github.com/bianitech/aidlc-claude.git
-claude plugin install aidlc@biani-aidlc
+claude plugin marketplace add https://github.com/bianitech/aidlc-claude.git --scope project
+claude plugin install aidlc@biani-aidlc --scope project
 ```
 
-Đang mở session Claude thì gõ `/reload-plugins` để nạp plugin, không cần khởi động lại.
+**Cách 2: dùng giao diện trong VS Code extension.**
 
-Muốn dùng bản gọn thì cài `aidlc-lite@biani-aidlc` thay cho `aidlc@biani-aidlc`; ở cách 2 và 3 cũng thay tên plugin tương tự.
+1. Mở dự án, mở Claude và gõ `/plugins`.
+2. Ở tab **Marketplaces**, thêm `https://github.com/bianitech/aidlc-claude.git`.
+3. Ở tab **Plugins**, chọn `aidlc`, bấm **Install** và chọn scope **project**.
 
-#### Cách 2: UI của VS Code extension
-
-1. Mở dự án trong VS Code, mở Claude, gõ `/plugins`.
-2. Tab **Marketplaces**: thêm marketplace `https://github.com/bianitech/aidlc-claude.git`.
-3. Tab **Plugins**: chọn `aidlc`, bấm **Install**, rồi chọn scope.
-
-#### Cách 3: Nhờ Claude cài bằng prompt
-
-Gửi prompt sau cho Claude, Claude sẽ tự chạy các lệnh ở cách 1:
-
-```text
-Cài plugin aidlc: thêm marketplace https://github.com/bianitech/aidlc-claude.git và cài plugin aidlc@biani-aidlc, đều với scope user.
-```
-
-Cài xong, gõ `/reload-plugins` để nạp plugin.
+Cấu hình cài đặt được lưu vào `.claude/settings.json` của dự án — hãy commit file này để mọi người trong team cùng có plugin. Nếu chỉ muốn cài riêng trên máy của bạn, đổi `--scope project` thành `--scope local`.
 
 ### 1.3. Kiểm tra và cập nhật
 
 - Nếu bạn đang mở sẵn một phiên Claude, gõ `/reload-plugins` để nạp plugin mới cài.
-- Để kiểm tra đã cài thành công hay chưa: gõ `/aidlc:` phải hiện đủ 7 lệnh (`foundation`, `spec`, `develop`, `testcase`, `review`, `decision`, `retro`), và gõ `/hooks` phải thấy các hook của plugin.
-- Khi có phiên bản mới: chạy `claude plugin marketplace update biani-aidlc` (hoặc gửi prompt `update aidlc plugin`), sau đó gõ `/reload-plugins` hoặc mở session mới.
+- Để kiểm tra đã cài thành công hay chưa: gõ `/aidlc:` phải hiện đủ 7 lệnh, và gõ `/hooks` phải thấy các hook của plugin.
+- Khi có phiên bản mới, chạy `claude plugin marketplace update biani-aidlc`, sau đó gõ `/reload-plugins`.
 
 Khi chạy skill, Claude Code cần đọc các file hướng dẫn nằm trong thư mục cài đặt plugin nên sẽ hiện thông báo xin quyền đọc. Nếu không muốn bị hỏi lại nhiều lần, hãy thêm dòng sau vào `.claude/settings.json` của dự án (bắt buộc nếu bạn chạy `claude -p`, vì chế độ không tương tác sẽ không hỏi quyền được):
 
@@ -147,27 +131,17 @@ Khi chạy skill, Claude Code cần đọc các file hướng dẫn nằm trong 
 { "permissions": { "allow": ["Read(~/.claude/plugins/cache/biani-aidlc/**)"] } }
 ```
 
-### 1.4. Cài rule khuyến nghị
+### 1.4. Chạy thử không cần cài
 
-Rule là chỉ dẫn Claude luôn tuân theo trong mọi hội thoại. Plugin không kèm rule, nhưng nên cài thêm các rule dưới đây: chúng giúp Claude trả lời đúng ngôn ngữ, ngắn gọn, viết code gọn theo cấu trúc dự án và tiết kiệm context khi dùng skill.
-
-| Rule | Nội dung |
-| --- | --- |
-| [communication.md](../../rules/communication.md) | Trả lời và viết tài liệu cùng ngôn ngữ với người dùng; tên file, identifier dùng tiếng Anh; trả lời ngắn gọn |
-| [coding-principles.md](../../rules/coding-principles.md) | Nguyên tắc code: theo cấu trúc dự án, KISS, DRY, SRP, YAGNI, convention |
-| [context-optimization.md](../../rules/context-optimization.md) | Không gọi lại skill đã nạp trong hội thoại |
-| [git-safety.md](../../rules/git-safety.md) | Không tự thay đổi trạng thái git local/remote khi chưa có yêu cầu và xác nhận rõ từ người dùng |
-| [karpathy-coding-guideline.md](../../rules/karpathy-coding-guideline.md) | Nạp skill `karpathy-guidelines` (của plugin `andrej-karpathy-skills`, nếu có cài) trước khi viết, sửa, review hoặc thiết kế code |
-
-Để cài, chạy ở thư mục bất kỳ:
+Nếu chỉ muốn dùng thử trong một phiên từ bản clone của repo `ai-skills`, truyền đường dẫn tới thư mục gốc của plugin qua `--plugin-dir` (tham số này nhận đường dẫn thư mục trên máy, không nhận URL git):
 
 ```bash
-git clone --depth 1 https://github.com/bianitech/aidlc-claude.git /tmp/aidlc
-mkdir -p ~/.claude/rules && cp /tmp/aidlc/rules/*.md ~/.claude/rules/
-```
+# Bản tiếng Việt
+claude --plugin-dir <ai-skills>/source/plugins/aidlc
 
-- Rule cài ở scope user, áp dụng cho mọi dự án trên máy.
-- Không cần rule nào thì xoá file đó khỏi `~/.claude/rules/`.
+# Bản tiếng Anh
+claude --plugin-dir <ai-skills>/dict/claude/plugins/aidlc
+```
 
 ---
 
@@ -202,7 +176,7 @@ Claude sẽ tự dừng để bạn duyệt sau mỗi tài liệu và trước k
 fix bug: duyệt đơn hai lần thì trừ phép hai lần
 ```
 
-Để biết cách gọi từng skill cho đúng tình huống và tránh làm sót bước, xem [Hướng dẫn sử dụng skill](aidlc/usage.md).
+Để biết cách gọi từng skill cho đúng tình huống và tránh làm sót bước, xem [Hướng dẫn sử dụng skill](usage.md).
 
 ---
 
@@ -252,9 +226,9 @@ project-root/
 ```
 
 - **Không cần tạo đủ toàn bộ cây thư mục trên.** Theo quy trình chuẩn, các tài liệu **bắt buộc** gồm: `docs/README.md`, `srd/` (hoặc tối thiểu `tdd/` cho từng service nếu dự án đã có code), `srs.md`, `testcases/`, `changes/active/{change}/scope.md` và report review trước khi merge. Các phần còn lại (`brd/`, `sad/`, `playbook/`, `common-spec/`, `brief.md`, `bd.md`, `dd/`, `testing/`, `operations/`, `decisions/`...) đều là **tùy chọn** — chỉ tạo khi dự án hoặc tính năng thực sự cần.
-- Nếu chưa biết loại thông tin nào nên đặt vào file nào hoặc muốn xem chi tiết điều kiện tạo từng loại tài liệu, tra cứu ở [Các loại tài liệu](aidlc/documents.md).
-- Trạng thái tài liệu đi theo vòng đời `draft` → `approved` → `implemented`. Để hiểu khi nào được dùng tài liệu làm đầu vào và cách cập nhật khi yêu cầu đổi, đọc [Quy trình AI-DLC, mục 6](aidlc/process.md#6-liên-kết-nguồn-và-quản-lý-thay-đổi).
-- Nếu cần chỉnh tay frontmatter hoặc tự đặt mã ID sao cho hợp lệ với script kiểm tra, xem [docs-conventions.md](../../plugins/aidlc/shared/docs-conventions.md).
+- Nếu chưa biết loại thông tin nào nên đặt vào file nào hoặc muốn xem chi tiết điều kiện tạo từng loại tài liệu, tra cứu ở [Các loại tài liệu](documents.md).
+- Trạng thái tài liệu đi theo vòng đời `draft` → `approved` → `implemented`. Để hiểu khi nào được dùng tài liệu làm đầu vào và cách cập nhật khi yêu cầu đổi, đọc [Quy trình AI-DLC, mục 6](process.md#6-liên-kết-nguồn-và-quản-lý-thay-đổi).
+- Nếu cần chỉnh tay frontmatter hoặc tự đặt mã ID sao cho hợp lệ với script kiểm tra, xem [docs-conventions.md](../../shared/docs-conventions.md).
 
 ---
 

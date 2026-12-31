@@ -1,6 +1,6 @@
 # Skill Usage Guide
 
-[← README](../../../plugins/aidlc/README.md) | [Document Types](documents.md) | [Process](process.md)
+[← README](../../README.md) | [Document Types](documents.md) | [Process](process.md)
 
 ## Table of contents
 

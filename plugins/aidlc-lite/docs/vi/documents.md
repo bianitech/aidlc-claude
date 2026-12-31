@@ -1,6 +1,6 @@
 # Các loại tài liệu
 
-[← README](../README.vi.md) | [Hướng dẫn sử dụng skill](usage.md)
+[← README](README.vi.md) | [Hướng dẫn sử dụng skill](usage.md)
 
 Dùng trang này để biết mỗi loại tài liệu trong `aidlc-lite` phục vụ việc gì, file nào bắt buộc hay tùy chọn và nên đặt thông tin vào đâu để tránh viết trùng giữa các file. Các đường dẫn dưới đây theo cấu hình mặc định trong `aidlc.config.yml`, với `{spec}` là tên thư mục của một tính năng.
 

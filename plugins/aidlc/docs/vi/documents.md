@@ -1,6 +1,6 @@
 # Các loại tài liệu
 
-[← README](../README.vi.md) | [Quy trình](process.md) | [Hướng dẫn sử dụng skill](usage.md)
+[← README](README.vi.md) | [Quy trình](process.md) | [Hướng dẫn sử dụng skill](usage.md)
 
 Dùng trang này để biết dự án cần tạo những tài liệu nào, mỗi loại phục vụ việc gì và nên đặt thông tin vào đâu để tránh viết trùng giữa các file. Mọi đường dẫn dưới đây đều tính từ thư mục `docs/`.
 

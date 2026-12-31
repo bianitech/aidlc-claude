@@ -1,5 +1,7 @@
 # aidlc — AI Development Lifecycle for Claude Code
 
+English | [Tiếng Việt](docs/vi/README.vi.md)
+
 ## Table of contents
 
 - [Introduction](#introduction)
@@ -81,9 +83,9 @@ You do not have to type the slash command every time. Speak naturally (for examp
 
 | Document | Why read it |
 | --- | --- |
-| [AI-DLC Process](../../docs/en/aidlc/process.md) | Learn how roles divide work, how AI output gets approved, and how to handle mid-flight requirement changes |
-| [Document Types](../../docs/en/aidlc/documents.md) | Decide which documents your project actually needs, and know where each piece of information belongs so you avoid duplicates |
-| [Skill Usage Guide](../../docs/en/aidlc/usage.md) | See how to invoke each skill day to day, with example prompts and practical guardrails |
+| [AI-DLC Process](docs/en/process.md) | Learn how roles divide work, how AI output gets approved, and how to handle mid-flight requirement changes |
+| [Document Types](docs/en/documents.md) | Decide which documents your project actually needs, and know where each piece of information belongs so you avoid duplicates |
+| [Skill Usage Guide](docs/en/usage.md) | See how to invoke each skill day to day, with example prompts and practical guardrails |
 
 ---
 
@@ -174,7 +176,7 @@ Claude stops for your approval after each document and before editing code. Run 
 fix bug: approving a leave request twice deducts leave balance twice
 ```
 
-To see how to call each skill in different situations and avoid missing steps, read the [Skill Usage Guide](../../docs/en/aidlc/usage.md).
+To see how to call each skill in different situations and avoid missing steps, read the [Skill Usage Guide](docs/en/usage.md).
 
 ---
 
@@ -224,8 +226,8 @@ project-root/
 ```
 
 - **You do not need every folder above.** In the standard workflow, **required** docs are: `docs/README.md`, `srd/` (or at least per-service `tdd/` for existing codebases), `srs.md`, `testcases/`, `changes/active/{change}/scope.md`, and a review report before merging. Everything else (`brd/`, `sad/`, `playbook/`, `common-spec/`, `brief.md`, `bd.md`, `dd/`, `testing/`, `operations/`, `decisions/`, etc.) is **optional** — create it only when the project or feature needs it.
-- To see where each piece of information belongs and the exact conditions for creating each document type, check [Document Types](../../docs/en/aidlc/documents.md).
-- Documents move through `draft` → `approved` → `implemented`. To see when a doc can be used as input and how updates work when requirements change, read [AI-DLC Process, section 6](../../docs/en/aidlc/process.md#6-source-links-and-change-management).
+- To see where each piece of information belongs and the exact conditions for creating each document type, check [Document Types](docs/en/documents.md).
+- Documents move through `draft` → `approved` → `implemented`. To see when a doc can be used as input and how updates work when requirements change, read [AI-DLC Process, section 6](docs/en/process.md#6-traceability-and-change-management).
 - If you edit frontmatter or assign IDs by hand and need them to pass validation scripts, check [docs-conventions.md](shared/docs-conventions.md).
 
 ---
